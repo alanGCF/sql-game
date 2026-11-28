@@ -242,7 +242,7 @@ Salida de la fase: T0–T1 jugables de punta a punta; continuar con el código e
 - **Hacer:** la terminal empieza cada turno en el inicio de sesión de Debian 13 (`srv-sistemas login:`, `Password:` sin eco, `Login incorrect`, mensaje del día); al entrar se pone la bandera `inicio_sesion`. Mientras no estás en la computadora, el monitor muestra la pantalla de inicio de sesión (sin spoilers del LEEME).
 - **Listo cuando:** e2e de inicio de sesión correcto e incorrecto y captura del monitor.
 
-### F4-19 · La cámara voltea a quien te habla · `pendiente` · depende: F4-09
+### F4-19 · La cámara voltea a quien te habla · `hecha (2026-11-28)` *(en una visita la cámara mira los ojos del visitante y el cursor no la mueve; si estabas acercado a algo (no el teléfono) te levantas a verlo y al irse regresas a esa vista; en una llamada, desde la vista general, miras el teléfono, y una llamada no te saca de la computadora; gancho `camara` y e2e)* · depende: F4-09
 - **Hacer:** mientras dura una visita la cámara deja de seguir al puntero y mira a quien vino; en una llamada, al teléfono. Al terminar, vuelve a seguir al puntero.
 - **Listo cuando:** e2e que revisa hacia dónde mira la cámara durante la visita y después.
 

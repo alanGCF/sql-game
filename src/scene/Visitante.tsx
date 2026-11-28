@@ -33,7 +33,9 @@ const ASPECTO_OTRO: Aspecto = { ropa: "#6d7178", piel: "#a8735a", pelo: "#2a221c
 
 /** Del fondo del pasillo (detrás de ti, a la derecha) hasta frente al cubículo, detrás de la mampara. */
 const DESDE = { x: 1.3, z: 3.2 };
-const HASTA = { x: 1.14, z: -0.04 };
+export const HASTA = { x: 1.14, z: -0.04 };
+/** Altura de los ojos de quien te visita (para que la cámara lo mire, F4-19). */
+export const OJOS_VISITA = 1.62;
 const SEGUNDOS_CAMINANDO = 2.4;
 /** Al llegar voltea a verte (tus ojos están en x = 0, z = 0.45). */
 const TE_VE = Math.atan2(0 - HASTA.x, 0.45 - HASTA.z);

@@ -45,6 +45,8 @@ export interface TestHooks {
   paseo?: (ruta: number, quien: number, avance?: number) => void;
   /** Si alguien va caminando a lo lejos ahora. */
   paseante?: () => boolean;
+  /** Hacia dónde mira la cámara (radianes) y en qué vista está (F4-19). */
+  camara?: () => { yaw: number; pitch: number; vista: string };
   /** Fija la hora que muestra la escena ("HH:MM", 24:00 = medianoche) para capturas de la ventana. */
   hora?: (hhmm: string) => void;
 }

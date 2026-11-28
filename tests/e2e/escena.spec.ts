@@ -808,9 +808,11 @@ test("pensamiento (F4-06): al cerrar T1-M2, Don Chuy en dos globos y luego lo qu
 
 /** Ejecuta comandos en la terminal y devuelve la última línea de salida. */
 async function teclear(page: Page, ...lineas: string[]): Promise<string> {
-  await page.evaluate(() => window.__planta7?.setVista?.("monitor"));
   const input = page.getByLabel("Comando");
   for (const l of lineas) {
+    // Si llegó alguien a mitad del trabajo (la cámara voltea a verlo, F4-19), primero se le atiende.
+    await cerrarDialogos(page);
+    await page.evaluate(() => window.__planta7?.setVista?.("monitor"));
     await input.fill(l);
     await input.press("Enter");
   }
@@ -959,6 +961,25 @@ test("visitas (F4-09): Don Chuy viene por el pasillo, le contestas con una opci�
   // Termina la visita (sigue tu pensamiento) y se va.
   await expect(dialogo).toHaveClass(/dialogo-pensamiento/);
   await expect.poll(async () => (await visitante(page))?.quien).toBeNull();
+});
+
+test("cámara (F4-19): durante la visita volteas a verlo, el cursor no te mueve, y luego regresas a la computadora", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await hastaLaVisitaDeDonChuy(page);
+  const camara = () => page.evaluate(() => window.__planta7?.camara?.());
+  // Estabas en la computadora: te levantas a ver a Don Chuy, que está a tu derecha.
+  await expect.poll(async () => (await camara())?.vista).toBe("general");
+  await expect.poll(async () => (await camara())?.yaw ?? 0).toBeLessThan(-1);
+  await page.evaluate(() => window.__planta7?.mirar?.(-1, 0));
+  await page.waitForTimeout(300);
+  expect((await camara())?.yaw ?? 0).toBeLessThan(-1);
+  await cerrarDialogos(page);
+  // Se fue: regresas a lo que hacías y la cámara vuelve a seguir al cursor.
+  await expect.poll(async () => (await camara())?.vista).toBe("monitor");
+  await page.evaluate(() => window.__planta7?.setVista?.("general"));
+  await expect.poll(async () => (await camara())?.yaw ?? 0).toBeGreaterThan(0.5);
 });
 
 test("visitas (F4-09): con animación llega caminando, se queda y se va caminando", async ({ page }) => {

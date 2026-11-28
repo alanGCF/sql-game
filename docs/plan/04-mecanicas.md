@@ -17,6 +17,7 @@ Una misión dura 3–8 minutos. El juego guarda solo y en cada checkpoint actual
 - **La cámara gira hacia donde apunta el cursor** (sin capturar el puntero): la posición del cursor en pantalla se traduce en giro horizontal (±65°) y vertical (−30° a +15°), con zona muerta al centro y suavizado. Ves tu escritorio, tu cubículo y un poco de la oficina detrás de las mamparas; el resto queda fuera de vista a propósito.
 - **Interacción:** pasar el cursor sobre un objeto lo resalta y muestra su nombre; clic para usarlo.
 - **Acercarse:** clic en la computadora, teléfono, libreta, pizarrón o calendario → transición de cámara (≈ 0.6 s, suavizada) hacia el objeto y aparece su interfaz. **Alejarse:** `Esc`, clic fuera o el botón "Levantar la vista". Mientras estás acercado la cámara no sigue al cursor.
+- **Cuando alguien te habla** (F4-19): si viene a tu cubículo, dejas lo que estabas viendo y la cámara voltea a verlo sin seguir al cursor; al irse, regresas a lo que hacías (por ejemplo, a la terminal). En una llamada, si estás en la vista general, miras el teléfono; una llamada no te saca de la computadora.
 - **Alternativas** (Ajustes): cámara por bordes de pantalla, por arrastre o con flechas; `Tab` recorre los objetos interactivos y `Enter` los usa; reducir movimiento convierte las transiciones en cortes.
 
 ## Objetos del escritorio

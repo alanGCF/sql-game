@@ -2,9 +2,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useAjustes } from "../game/ajustes";
+import { usePartida } from "../game/partidaStore";
 import { type Rect, useEscena, type Vista } from "../game/store";
-import { isTestMode } from "../test-hooks";
+import { isTestMode, setTestHook } from "../test-hooks";
 import { MONITOR } from "./Cubiculo";
+import { HASTA, OJOS_VISITA } from "./Visitante";
 
 const OJOS = new THREE.Vector3(0, 1.18, 0.45);
 const GIRO_MAX = THREE.MathUtils.degToRad(65);
@@ -20,6 +22,27 @@ const DT_MAX = 1 / 30;
 const LLEGO = 1e-4;
 
 type Pose = { pos: THREE.Vector3; mira: THREE.Vector3 };
+
+/** Hacia dónde voltear mientras alguien te habla (F4-19): a quien vino, o al teléfono en una llamada. */
+const A_LA_VISITA = new THREE.Vector3(HASTA.x, OJOS_VISITA, HASTA.z);
+const AL_TELEFONO = new THREE.Vector3(-0.34, 0.82, -0.32);
+
+/** El punto que miras mientras te hablan; null si nadie te habla (o es un pensamiento). */
+export function aQuienMirar(): THREE.Vector3 | null {
+  const d = usePartida.getState().dialogos[0];
+  if (!d) return null;
+  if (d.visita) return A_LA_VISITA;
+  if (d.forma === "llamada") return AL_TELEFONO;
+  return null;
+}
+
+/** Giro (yaw) y cabeceo (pitch) para mirar un punto desde la silla. */
+function anguloHacia(p: THREE.Vector3): { yaw: number; pitch: number } {
+  const dx = p.x - OJOS.x;
+  const dy = p.y - OJOS.y;
+  const dz = p.z - OJOS.z;
+  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) };
+}
 
 const POSES: Record<Exclude<Vista, "general">, Pose> = {
   monitor: { pos: new THREE.Vector3(0, 1.06, -0.04), mira: new THREE.Vector3(...MONITOR.centro) },
@@ -76,6 +99,37 @@ export function CamaraSentada() {
     };
   }, [invalidate]);
 
+  // Cuando alguien viene a hablarte, dejas lo que estabas viendo y volteas a verlo; al irse, regresas a lo
+  // que hacías (F4-19). Una llamada no te saca de la computadora: si estás en la vista general, miras el
+  // teléfono.
+  const vistaPrevia = useRef<Vista | null>(null);
+  useEffect(
+    () =>
+      usePartida.subscribe((s, previo) => {
+        if (s.dialogos[0] === previo.dialogos[0]) return;
+        invalidate();
+        const { vista: v, setVista } = useEscena.getState();
+        const d = s.dialogos[0];
+        if (d?.visita && v !== "general") {
+          vistaPrevia.current = v;
+          setVista("general");
+        } else if (!d?.visita && vistaPrevia.current) {
+          const volver = vistaPrevia.current;
+          vistaPrevia.current = null;
+          if (v === "general") setVista(volver);
+        }
+      }),
+    [invalidate],
+  );
+
+  useEffect(() => {
+    setTestHook("camara", () => ({
+      yaw: euler.current.y,
+      pitch: euler.current.x,
+      vista: useEscena.getState().vista,
+    }));
+  }, []);
+
   // Cada cambio de vista arranca una transición desde la pose actual.
   useEffect(() => {
     const haciaPos = vista === "general" ? OJOS.clone() : POSES[vista].pos.clone();
@@ -111,11 +165,18 @@ export function CamaraSentada() {
     }
     if (vista !== "general") return;
 
-    const forzado = useEscena.getState().mirarForzado;
-    const px = conZonaMuerta(forzado?.x ?? pointer.x);
-    const py = conZonaMuerta(forzado?.y ?? pointer.y);
-    const yaw = -px * GIRO_MAX;
-    const pitch = REPOSO + (py >= 0 ? py * ARRIBA_MAX : py * ABAJO_MAX);
+    // Mientras te hablan, la cámara no sigue al cursor: mira a quien te habla (F4-19).
+    const persona = aQuienMirar();
+    let yaw: number;
+    let pitch: number;
+    if (persona) ({ yaw, pitch } = anguloHacia(persona));
+    else {
+      const forzado = useEscena.getState().mirarForzado;
+      const px = conZonaMuerta(forzado?.x ?? pointer.x);
+      const py = conZonaMuerta(forzado?.y ?? pointer.y);
+      yaw = -px * GIRO_MAX;
+      pitch = REPOSO + (py >= 0 ? py * ARRIBA_MAX : py * ABAJO_MAX);
+    }
     const k = sinMovimiento() ? 1 : 1 - Math.exp(-dt * 6);
     euler.current.y += (yaw - euler.current.y) * k;
     euler.current.x += (pitch - euler.current.x) * k;
