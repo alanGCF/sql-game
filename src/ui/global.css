@@ -1449,3 +1449,10 @@ fieldset.ajuste label {
   font-style: italic;
   pointer-events: none;
 }
+
+/* Contraseña en la consola (F4-18): no se ve nada mientras la tecleas, ni puntos. */
+.terminal-entrada input.sin-eco {
+  color: transparent;
+  -webkit-text-security: none;
+  letter-spacing: -1em;
+}

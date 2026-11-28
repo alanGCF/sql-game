@@ -113,6 +113,10 @@ interface EstadoPartida {
   escucharBuzon: () => void;
   /** Cuelga la llamada que hizo el jugador (quita lo que faltaba de ella). */
   colgar: () => void;
+  /** Algo que hiciste en la interfaz (iniciar sesión, abrir la libreta…): pone su bandera y revisa objetivos. */
+  marcar: (flag: string) => Promise<void>;
+  /** Tu usuario y tu contraseña en el servidor (F4-17, F4-18). */
+  credenciales: () => { usuario: string; contrasena: string };
 }
 
 // shortcut: el aviso de Eduardo pasa al contenido del Turno 0 (F4-14), donde él te recibe.
@@ -428,6 +432,17 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
     },
     colgar() {
       set({ dialogos: get().dialogos.filter((d) => !d.saliente) });
+    },
+    async marcar(flag) {
+      const { jornada } = get();
+      if (jornada.flags.has(flag)) return;
+      const eventos = await jornada.decidir(flag);
+      if (eventos.length) set(actualizado(jornada, get(), eventos));
+      guardar(eventos);
+    },
+    credenciales() {
+      const { jornada, nombre } = get();
+      return { usuario: usuarioDe(nombre), contrasena: jornada.variable("contrasena_becario") ?? "" };
     },
     async ejecutar(linea) {
       const { jornada } = get();

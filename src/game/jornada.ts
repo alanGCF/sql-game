@@ -267,6 +267,11 @@ export class Jornada {
   }
 
   /** Una bandera nueva por algo que el jugador eligió (opción de una llamada); revisa los objetivos. */
+  /** Una variable de partida (p. ej. la contraseña de tu cuenta, F4-18). */
+  variable(nombre: string): string | undefined {
+    return this.vars[nombre];
+  }
+
   async decidir(flag: string): Promise<EventoJornada[]> {
     this.flags.add(flag);
     for (const mc of this.activas()) this.registrar(mc, await mc.revisar());

@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useEscena } from "../game/store";
-import { type LineaTerminal, useTerminal } from "../game/terminalStore";
+import { type LineaTerminal, PROMPT_LOGIN, PROMPT_PASSWORD, useTerminal } from "../game/terminalStore";
 import { parsearAnsi } from "./ansi";
 import { sonido } from "./audio";
 
@@ -36,7 +36,8 @@ function Linea({ linea }: { linea: LineaTerminal }) {
 /** Terminal sobre el monitor: todo se teclea (pegar y soltar bloqueados, ADR-012). */
 export function Terminal() {
   const pensar = useEscena((s) => s.pensar);
-  const { shell, lineas, ocupada, enviar, interrumpir, listarCandidatos } = useTerminal();
+  const { shell, lineas, ocupada, enviar, interrumpir, listarCandidatos, sesion, ingresar } = useTerminal();
+  const enLogin = sesion !== "abierta";
   const tabPrevio = useRef(false);
   const [entrada, setEntrada] = useState("");
   const [indiceHistorial, setIndiceHistorial] = useState<number | null>(null);
@@ -69,6 +70,15 @@ export function Terminal() {
   const tecla = async (e: KeyboardEvent<HTMLInputElement>) => {
     // Teclear suena (F4-10): solo las teclas que escriben algo y Enter.
     if (e.key.length === 1 || e.key === "Enter") sonido.tecla();
+    if (enLogin) {
+      // En el inicio de sesión no hay Tab ni historial: solo teclear y Enter (F4-18).
+      if (e.key === "Tab" || e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
+      if (e.key !== "Enter" || ocupada) return;
+      const texto = entrada;
+      setEntrada("");
+      await ingresar(texto);
+      return;
+    }
     const historial = shell.sesion.historial;
     if (e.key === "Tab") {
       e.preventDefault();
@@ -123,10 +133,15 @@ export function Terminal() {
           <Linea key={l.id} linea={l} />
         ))}
         <div className="terminal-entrada" ref={finRef}>
-          <span className="terminal-prompt">{shell.prompt()}</span>
+          <span className={enLogin ? undefined : "terminal-prompt"}>
+            {sesion === "usuario" ? PROMPT_LOGIN : sesion === "contrasena" ? PROMPT_PASSWORD : shell.prompt()}
+          </span>
           <input
             ref={inputRef}
-            aria-label="Comando"
+            aria-label={sesion === "usuario" ? "Usuario" : sesion === "contrasena" ? "Contraseña" : "Comando"}
+            // La contraseña no se ve mientras la tecleas, como en la consola real.
+            className={sesion === "contrasena" ? "sin-eco" : undefined}
+            type={sesion === "contrasena" ? "password" : "text"}
             value={entrada}
             onChange={(e) => {
               // Escribir (o pegar el valor de una prueba) rompe la secuencia de doble Tab.

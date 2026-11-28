@@ -53,6 +53,8 @@ Datos y Red son ayudas visuales, no atajos: el mapa solo muestra lo que descubri
 
 ## Terminal
 
+- **Inicio de sesión al empezar cada turno** (F4-18): la computadora te recibe en la consola de Debian 13 (`Debian GNU/Linux 13 srv-sistemas tty1`, `srv-sistemas login:`, `Password:` sin eco). Con usuario o contraseña equivocados, `Login incorrect` y una glosa que dice cuál revisar; al entrar, el mensaje del día de Debian y tu prompt. Mientras no estás en la computadora, el monitor muestra esa pantalla de inicio de sesión (nada de lo que hiciste se ve desde lejos).
+
 - Prompt real: `sofia@srv-sistemas:~$` con tu usuario, que es tu primer nombre en minúsculas sin acentos (F4-17); cambia con `cd`, `ssh`.
 - **Salida idéntica a la del sistema real** (inglés, locale C). Debajo de errores y salidas nuevas aparece una **glosa** en español, desactivable:
   ```

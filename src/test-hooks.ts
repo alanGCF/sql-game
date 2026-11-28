@@ -14,7 +14,11 @@ export interface TestHooks {
     nombre: string;
     codigo: string | null;
     guardado: string;
+    turno: number | string;
+    flags: string[];
   };
+  /** Tu usuario y tu contraseña de la partida (F4-17, F4-18). */
+  credenciales?: () => { usuario: string; contrasena: string };
   /** El diálogo en pantalla (forma, nombre, detalle, texto) o null. */
   dialogo?: () => { forma: string; nombre: string; detalle: string; texto: string } | null;
   /** Lo que muestra el pizarrón: "[x] texto" por renglón y los favores en post-it. */

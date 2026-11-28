@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DoubleSide, type Group, type MeshStandardMaterial, Vector3 } from "three";
 import { enmascararCodigo } from "../../shared/codigo";
 import { inicioTurno } from "../engine/calendario";
-import { usuarioDe } from "../engine/usuario";
 import { useAjustes } from "../game/ajustes";
 import { diaDeCalendario, resumenDelDia } from "../game/calendario";
 import { contenidoComun } from "../game/contenido";
@@ -138,10 +137,11 @@ function Escritorio() {
 }
 
 function Monitor() {
-  const usuario = usuarioDe(usePartida((s) => s.nombre));
-  const pantalla = useTexturaCanvas(1024, 600, dibujarPantalla(usuario), usuario);
+  const pantalla = useTexturaCanvas(1024, 600, dibujarPantalla);
   const vista = useEscena((s) => s.vista);
-  const postIt = useTexturaCanvas(160, 160, dibujarPostIt(["pass:", "duna47"]));
+  // shortcut: la contraseña real de la partida en el post-it hasta que Eduardo te la dé en el T0 (F4-14).
+  const clave = usePartida((s) => s.credenciales().contrasena);
+  const postIt = useTexturaCanvas(160, 160, dibujarPostIt(["pass:", clave]), clave);
   const postIt2 = useTexturaCanvas(160, 160, dibujarPostIt(["Eduardo", "ext. 214"]));
   const codigo = usePartida((s) => s.codigo);
   const [cx, cy, cz] = MONITOR.centro;

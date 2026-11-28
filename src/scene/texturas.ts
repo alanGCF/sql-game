@@ -9,33 +9,17 @@ const SANS = FUENTE_UI;
 // manuscrita OFL empaquetada (F4-05). Antes caía en una distinta en cada sistema (Segoe Print, DejaVu, cursiva).
 const MANO = FUENTE_UI;
 
-export function dibujarPantalla(usuario: string) {
-  return (ctx: CanvasRenderingContext2D, w: number, h: number) => pantalla(ctx, w, h, usuario);
-}
-
-function pantalla(ctx: CanvasRenderingContext2D, w: number, h: number, usuario: string) {
-  ctx.fillStyle = "#0b1110";
+/**
+ * Pantalla del monitor cuando no estás en la computadora (F4-18): la consola de Debian esperando que
+ * inicies sesión, como si la hubieras cerrado. Nada de lo que hiciste se ve desde lejos.
+ */
+export function dibujarPantalla(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#1d2a27";
-  ctx.fillRect(0, 0, w, 34);
-  ctx.fillStyle = "#9fd3c0";
-  ctx.font = `20px ${SANS}`;
-  ctx.fillText("Planta 7 · srv-sistemas", 16, 24);
-  const lineas = [
-    ["#7fd1a8", `${usuario}@srv-sistemas:~$ ls`],
-    ["#e6e1d3", "LEEME.txt  tickets"],
-    ["#7fd1a8", `${usuario}@srv-sistemas:~$ cat LEEME.txt`],
-    ["#e6e1d3", "Para quien me reemplace:"],
-    ["#e6e1d3", "no confíes en los números del"],
-    ["#e6e1d3", "turno nocturno."],
-    ["#e6e1d3", "— R."],
-    ["#7fd1a8", `${usuario}@srv-sistemas:~$ █`],
-  ] as const;
-  ctx.font = `26px ${MONO}`;
-  lineas.forEach(([color, texto], i) => {
-    ctx.fillStyle = color;
-    ctx.fillText(texto, 18, 78 + i * 38);
-  });
+  ctx.fillStyle = "#c9c9c9";
+  ctx.font = `30px ${MONO}`;
+  ctx.fillText("Debian GNU/Linux 13 srv-sistemas tty1", 24, 56);
+  ctx.fillText("srv-sistemas login: █", 24, 136);
 }
 
 const MESES = [

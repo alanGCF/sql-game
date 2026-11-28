@@ -29,8 +29,11 @@ setTestHook("partida", () => {
     nombre: s.nombre,
     codigo: s.codigo,
     guardado: s.guardado,
+    turno: s.jornada.turno.turno,
+    flags: [...s.jornada.flags],
   };
 });
+setTestHook("credenciales", () => usePartida.getState().credenciales());
 
 setTestHook("pistas", () =>
   usePartida.getState().pistas.map(({ objetivo, nivel, texto }) => ({ objetivo, nivel, texto })),
