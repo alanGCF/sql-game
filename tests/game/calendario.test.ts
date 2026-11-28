@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { archivosYaml, leerYaml } from "../../scripts/lib/contenido";
 import { compilarContenido, type TurnoCompilado } from "../../src/engine/mision/compilar";
-import { diaDeCalendario, estrellasDeTurno, resumenDelDia } from "../../src/game/calendario";
+import { diaDeCalendario, estrellasDeTurno, fechaLarga, resumenDelDia } from "../../src/game/calendario";
 
 const { turnos } = compilarContenido(
   archivosYaml("content/misiones").map((ruta) => {
@@ -58,5 +58,14 @@ describe("calendario (F4-08)", () => {
     // Encabezado y fuera de la cuadrícula: nada.
     expect(diaDeCalendario({ x: 0.5, y: 1 - 50 / 520 })).toBeNull();
     expect(diaDeCalendario({ x: (1 + 0.5) / 7, y: 1 - 480 / 520 })).toBeNull();
+  });
+});
+
+describe("pantalla de la fecha al empezar el turno (F4-20)", () => {
+  it("dice el día completo, con mayúscula y sin coma", () => {
+    expect(fechaLarga(0)).toBe("Martes 27 de octubre");
+    expect(fechaLarga(1)).toBe("Miércoles 28 de octubre");
+    expect(fechaLarga(4)).toBe("Lunes 2 de noviembre");
+    expect(fechaLarga("TE")).toBe("Sábado 7 de noviembre");
   });
 });

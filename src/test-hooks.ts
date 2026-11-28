@@ -17,8 +17,12 @@ export interface TestHooks {
     turno: number | string;
     flags: string[];
   };
-  /** Tu usuario y tu contraseña de la partida (F4-17, F4-18). */
+  /** Tu usuario y tu contraseña de la partida (F4-18). */
   credenciales?: () => { usuario: string; contrasena: string };
+  /** Hacia dónde mira la cámara (radianes) y en qué vista está (F4-19). */
+  camara?: () => { yaw: number; pitch: number; vista: string };
+  /** Muestra la pantalla negra con una fecha (F4-20). */
+  fecha?: (texto: string) => void;
   /** El diálogo en pantalla (forma, nombre, detalle, texto) o null. */
   dialogo?: () => { forma: string; nombre: string; detalle: string; texto: string } | null;
   /** Lo que muestra el pizarrón: "[x] texto" por renglón y los favores en post-it. */
@@ -45,8 +49,6 @@ export interface TestHooks {
   paseo?: (ruta: number, quien: number, avance?: number) => void;
   /** Si alguien va caminando a lo lejos ahora. */
   paseante?: () => boolean;
-  /** Hacia dónde mira la cámara (radianes) y en qué vista está (F4-19). */
-  camara?: () => { yaw: number; pitch: number; vista: string };
   /** Fija la hora que muestra la escena ("HH:MM", 24:00 = medianoche) para capturas de la ventana. */
   hora?: (hhmm: string) => void;
 }

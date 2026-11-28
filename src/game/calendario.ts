@@ -76,3 +76,15 @@ export function diaDeCalendario(uv: { x: number; y: number }): string | null {
   if (fila < 0 || col < 0 || col >= HOJA.columnas) return null;
   return FECHAS_CALENDARIO[fila * HOJA.columnas + col] ?? null;
 }
+
+/** La fecha de un turno como sale en la pantalla negra al empezarlo (F4-20): "Martes 27 de octubre". */
+export function fechaLarga(turno: TurnoCompilado["turno"]): string {
+  const t = new Date(inicioTurno(turno)).toLocaleDateString("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  const sinComa = t.replace(",", "");
+  return sinComa.charAt(0).toUpperCase() + sinComa.slice(1);
+}

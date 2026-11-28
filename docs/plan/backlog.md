@@ -246,7 +246,7 @@ Salida de la fase: T0–T1 jugables de punta a punta; continuar con el código e
 - **Hacer:** mientras dura una visita la cámara deja de seguir al puntero y mira a quien vino; en una llamada, al teléfono. Al terminar, vuelve a seguir al puntero.
 - **Listo cuando:** e2e que revisa hacia dónde mira la cámara durante la visita y después.
 
-### F4-20 · Pantalla negra con la fecha al iniciar cada turno · `pendiente` · depende: F4-12
+### F4-20 · Pantalla negra con la fecha al iniciar cada turno · `hecha (2026-11-28)` *(`fechaLarga(turno)` en `src/game/calendario.ts`; `PantallaFecha` al entrar desde el menú (empezar, seguir, checar entrada) y la usará "Checar salida" (F4-14); 2.8 s con desvanecido, sin él con "reducir movimiento"; clic, Enter, Esc o espacio la quitan; los diálogos esperan; e2e y prueba del formato)* · depende: F4-12
 - **Hacer:** al empezar un turno (y tras "Checar salida") pantalla negra con la fecha en grande; con "reducir movimiento" sin desvanecido.
 - **Listo cuando:** e2e de la pantalla de fecha al empezar y captura.
 

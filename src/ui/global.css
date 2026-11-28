@@ -1456,3 +1456,44 @@ fieldset.ajuste label {
   -webkit-text-security: none;
   letter-spacing: -1em;
 }
+
+/* Pantalla negra con la fecha al empezar el turno (F4-20). */
+.pantalla-fecha {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #f4f1ea;
+  cursor: pointer;
+}
+.pantalla-fecha p {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  letter-spacing: 0.02em;
+}
+.pantalla-fecha-animada {
+  animation: pantalla-fecha 2.8s ease-in-out both;
+}
+.pantalla-fecha-animada p {
+  animation: pantalla-fecha-texto 2.8s ease-in-out both;
+}
+@keyframes pantalla-fecha {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pantalla-fecha-texto {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}

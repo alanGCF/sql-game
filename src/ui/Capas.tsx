@@ -8,6 +8,7 @@ import { Libreta } from "./Libreta";
 import { Menu } from "./Menu";
 import { Monitor } from "./Monitor";
 import { NumeroEmpleado } from "./NumeroEmpleado";
+import { PantallaFecha } from "./PantallaFecha";
 import { SonidoAmbiente } from "./SonidoAmbiente";
 import { Telefono } from "./Telefono";
 
@@ -54,6 +55,8 @@ export function Capas() {
   const setVista = useEscena((s) => s.setVista);
   const enMenu = useEscena((s) => s.enMenu);
   const porAnotar = usePartida((s) => s.numeroPorAnotar !== null);
+  // Los diálogos esperan a que se quite la pantalla de la fecha (F4-20).
+  const conFecha = useEscena((s) => s.fecha !== null);
   const [ajustes, setAjustes] = useState(false);
 
   useEffect(() => {
@@ -98,11 +101,12 @@ export function Capas() {
         </button>
       )}
       {/* Los diálogos esperan a que el jugador anote su número (D-27). */}
-      {!porAnotar && <Dialogos />}
+      {!porAnotar && !conFecha && <Dialogos />}
       {!enMenu && <NumeroEmpleado />}
       <Menu />
       <Pensamiento />
       <SonidoAmbiente />
+      <PantallaFecha />
     </>
   );
 }

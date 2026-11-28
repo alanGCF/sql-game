@@ -1,6 +1,7 @@
 import { type ClipboardEvent, type DragEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import { enmascararCodigo, formatearCodigo } from "../../shared/codigo";
 import type { Motivo } from "../game/api";
+import { fechaLarga } from "../game/calendario";
 import { guardian, usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
 import { ControlesAjustes } from "./Ajustes";
@@ -26,6 +27,9 @@ interface Previa {
 export function Menu() {
   const enMenu = useEscena((s) => s.enMenu);
   const setEnMenu = useEscena((s) => s.setEnMenu);
+  /** Al entrar a la partida, la pantalla negra con la fecha del turno (F4-20). */
+  const alEmpezar = () =>
+    useEscena.getState().mostrarFecha(fechaLarga(usePartida.getState().jornada.turno.turno));
   const pensar = useEscena((s) => s.pensar);
   const empezarPartida = usePartida((s) => s.empezar);
   const checarEntrada = usePartida((s) => s.checarEntrada);
@@ -80,6 +84,7 @@ export function Menu() {
     const r = await empezarPartida(nombre);
     setOcupado(false);
     setEnMenu(false);
+    alEmpezar();
     if (r.sinServidor) pensar("Sin conexión con la planta: mi avance se guarda solo en esta computadora.");
   };
   const entrarConCodigo = async (e: FormEvent) => {
@@ -89,16 +94,20 @@ export function Menu() {
     setError("");
     const r = await checarEntrada(codigo);
     setOcupado(false);
-    if (r.ok) setEnMenu(false);
-    else setError(MENSAJES[r.motivo]);
+    if (r.ok) {
+      setEnMenu(false);
+      alEmpezar();
+    } else setError(MENSAJES[r.motivo]);
   };
   const seguir = async () => {
     if (ocupado) return;
     setOcupado(true);
     const ok = await continuar();
     setOcupado(false);
-    if (ok) setEnMenu(false);
-    else setPaso("codigo");
+    if (ok) {
+      setEnMenu(false);
+      alEmpezar();
+    } else setPaso("codigo");
   };
   const olvidar = async () => {
     if (ocupado) return;

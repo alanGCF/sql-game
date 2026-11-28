@@ -35,6 +35,9 @@ interface EstadoEscena {
   /** Día elegido en el calendario para ver su resumen (F4-08), "AAAA-MM-DD". */
   diaElegido: string | null;
   elegirDia: (dia: string | null) => void;
+  /** Fecha del turno en la pantalla negra al empezarlo (F4-20); null sin pantalla. */
+  fecha: string | null;
+  mostrarFecha: (fecha: string | null) => void;
 }
 
 export const useEscena = create<EstadoEscena>()((set) => ({
@@ -57,4 +60,6 @@ export const useEscena = create<EstadoEscena>()((set) => ({
   pensar: (pensamiento) => set({ pensamiento }),
   diaElegido: null,
   elegirDia: (diaElegido) => set({ diaElegido }),
+  fecha: null,
+  mostrarFecha: (fecha) => set({ fecha }),
 }));
