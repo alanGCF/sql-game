@@ -250,7 +250,7 @@ Salida de la fase: T0–T1 jugables de punta a punta; continuar con el código e
 - **Hacer:** al empezar un turno (y tras "Checar salida") pantalla negra con la fecha en grande; con "reducir movimiento" sin desvanecido.
 - **Listo cuando:** e2e de la pantalla de fecha al empezar y captura.
 
-### F4-21 · Registro de "¿has usado Linux?" · `pendiente` · depende: F4-14, F4-11
+### F4-21 · Registro de "¿has usado Linux?" · `hecha (2026-11-28)` *(`shared/encuesta.ts` define la pregunta y sus dos respuestas; al guardar una partida (PUT) el servidor cuenta la respuesta si trae exactamente una, una vez por partida y pregunta, en una sola sentencia (`encuesta_partidas` + `encuesta_totales`); si contar falla, la partida se guarda igual y queda el código de error en el log; la retención borra quién contestó pero no los totales; consulta y permisos en `docs/despliegue.md`)* · depende: F4-14, F4-11
 - **Hacer:** la respuesta del T0 se guarda como bandera de la partida; el servidor la cuenta una vez por partida al guardar, en una tabla de totales que no se borra con la retención; consulta documentada en `docs/despliegue.md`.
 - **Listo cuando:** pruebas del servidor (cuenta una vez por partida, no cuenta respuestas inválidas) y `auditor-seguridad` sin hallazgos altos.
 

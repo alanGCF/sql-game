@@ -28,6 +28,13 @@ export interface RepositorioPartidas {
   borrarInactivas(dias: number): Promise<number>;
   /** Espacio que ocupan las partidas (tope de almacenamiento). */
   tamanoBytes(): Promise<number>;
+  /**
+   * Cuenta la respuesta de una encuesta (F4-21) si esa partida no había contestado esa pregunta; true si contó.
+   * Los totales no se borran con la retención.
+   */
+  contarEncuesta(hash: Buffer, pregunta: string, respuesta: string): Promise<boolean>;
+  /** Totales por pregunta y respuesta (para pruebas y para la consulta documentada en docs/despliegue.md). */
+  totalesEncuesta(): Promise<Record<string, Record<string, number>>>;
   cerrar(): Promise<void>;
 }
 
@@ -45,7 +52,20 @@ const DIA_MS = 86_400_000;
 /** Para desarrollo local y pruebas: se pierde al reiniciar. */
 export function repositorioEnMemoria(ahora: () => number = Date.now): RepositorioPartidas {
   const filas = new Map<string, { datos: string; revision: number; actualizada: number }>();
+  const contestadas = new Set<string>();
+  const totales: Record<string, Record<string, number>> = {};
   return {
+    async contarEncuesta(hash, pregunta, respuesta) {
+      const k = `${hash.toString("hex")}|${pregunta}`;
+      if (contestadas.has(k)) return false;
+      contestadas.add(k);
+      const t = (totales[pregunta] ??= {});
+      t[respuesta] = (t[respuesta] ?? 0) + 1;
+      return true;
+    },
+    async totalesEncuesta() {
+      return structuredClone(totales);
+    },
     async crear(hash, datos) {
       const k = hash.toString("hex");
       if (filas.has(k)) return false;
@@ -93,6 +113,17 @@ CREATE TABLE IF NOT EXISTS partidas (
   actualizada timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS partidas_actualizada ON partidas (actualizada);
+CREATE TABLE IF NOT EXISTS encuesta_partidas (
+  codigo_hash bytea NOT NULL CHECK (octet_length(codigo_hash) = 32),
+  pregunta text NOT NULL CHECK (char_length(pregunta) BETWEEN 1 AND 40),
+  PRIMARY KEY (codigo_hash, pregunta)
+);
+CREATE TABLE IF NOT EXISTS encuesta_totales (
+  pregunta text NOT NULL CHECK (char_length(pregunta) BETWEEN 1 AND 40),
+  respuesta text NOT NULL CHECK (char_length(respuesta) BETWEEN 1 AND 40),
+  total bigint NOT NULL DEFAULT 0 CHECK (total >= 0),
+  PRIMARY KEY (pregunta, respuesta)
+);
 `;
 
 const LOTE_RETENCION = 1000;
@@ -121,9 +152,16 @@ export function repositorioPostgres(
   pool.on("error", (e) => alFallar(codigoDeError(e)));
   let tabla: Promise<void> | null = null;
   const lista = () => {
+    // Las tablas de la encuesta (F4-21) llegaron después: también se crean si faltan.
     tabla ??= pool
-      .query<{ t: string | null }>("SELECT to_regclass('public.partidas') AS t")
-      .then((r) => (r.rows[0]?.t ? undefined : pool.query(MIGRACION)))
+      .query<{ p: string | null; e: string | null; t: string | null }>(
+        `SELECT to_regclass('public.partidas') AS p, to_regclass('public.encuesta_partidas') AS e,
+                to_regclass('public.encuesta_totales') AS t`,
+      )
+      .then((r) => {
+        const f = r.rows[0];
+        return f?.p && f.e && f.t ? undefined : pool.query(MIGRACION);
+      })
       .then(
         () => undefined,
         (e: unknown) => {
@@ -179,12 +217,42 @@ export function repositorioPostgres(
         total += r.rowCount ?? 0;
         if ((r.rowCount ?? 0) < LOTE_RETENCION) break;
       }
+      // Quién contestó la encuesta se olvida con su partida; los totales se quedan (F4-21).
+      if (total)
+        await pool.query(
+          `DELETE FROM encuesta_partidas e
+           WHERE NOT EXISTS (SELECT 1 FROM partidas p WHERE p.codigo_hash = e.codigo_hash)`,
+        );
       return total;
     },
     async tamanoBytes() {
       await lista();
       const r = await pool.query<{ b: string }>("SELECT pg_total_relation_size('partidas') AS b");
       return Number(r.rows[0]?.b ?? 0);
+    },
+    async contarEncuesta(hash, pregunta, respuesta) {
+      await lista();
+      // En una sola sentencia: marcar la partida como contestada y, solo si es la primera vez, sumar.
+      const r = await pool.query(
+        `WITH nueva AS (
+           INSERT INTO encuesta_partidas (codigo_hash, pregunta) VALUES ($1, $2)
+           ON CONFLICT DO NOTHING RETURNING 1
+         )
+         INSERT INTO encuesta_totales (pregunta, respuesta, total)
+         SELECT $2, $3, 1 FROM nueva
+         ON CONFLICT (pregunta, respuesta) DO UPDATE SET total = encuesta_totales.total + 1`,
+        [hash, pregunta, respuesta],
+      );
+      return (r.rowCount ?? 0) === 1;
+    },
+    async totalesEncuesta() {
+      await lista();
+      const r = await pool.query<{ pregunta: string; respuesta: string; total: string }>(
+        "SELECT pregunta, respuesta, total FROM encuesta_totales",
+      );
+      const t: Record<string, Record<string, number>> = {};
+      for (const f of r.rows) (t[f.pregunta] ??= {})[f.respuesta] = Number(f.total);
+      return t;
     },
     async cerrar() {
       await pool.end();

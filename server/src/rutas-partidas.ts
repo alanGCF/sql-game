@@ -7,6 +7,7 @@ import {
   type PartidaCreada,
 } from "../../shared/api.js";
 import { generarCodigo, normalizarCodigo } from "../../shared/codigo.js";
+import { respuestasDeEncuesta } from "../../shared/encuesta.js";
 import {
   CABECERA_CODIGO,
   LIMITE_ALMACEN_PARTIDAS_BYTES,
@@ -299,6 +300,7 @@ export function rutasPartidas(app: FastifyInstance, opts: OpcionesPartidas | nul
         exito(a);
         if (r.tipo === "conflicto")
           return enviar(reply, 409, { error: "revision_vieja", revision: r.revision });
+        await contarEncuestas(req, opts.repo, a.hash, partida.partida.flags);
         return enviar(reply, 200, { revision: r.revision });
       } catch (e) {
         if (a.reservado) fallos.devolver(a.origen);
@@ -306,4 +308,24 @@ export function rutasPartidas(app: FastifyInstance, opts: OpcionesPartidas | nul
       }
     },
   );
+}
+
+/**
+ * Cuenta las respuestas de encuesta que trae una partida recién guardada (F4-21): una vez por partida y
+ * pregunta. Si falla (p. ej. un usuario de base sin permiso sobre las tablas nuevas), la partida ya quedó
+ * guardada: solo se anota el código de error.
+ */
+async function contarEncuestas(
+  req: FastifyRequest,
+  repo: RepositorioPartidas,
+  hash: Buffer,
+  flags: readonly string[],
+): Promise<void> {
+  for (const { pregunta, respuesta } of respuestasDeEncuesta(flags)) {
+    try {
+      await repo.contarEncuesta(hash, pregunta, respuesta);
+    } catch (e) {
+      req.log.warn({ code: codigoDeError(e) }, "no se pudo contar la encuesta");
+    }
+  }
 }

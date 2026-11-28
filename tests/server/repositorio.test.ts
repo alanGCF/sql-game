@@ -54,6 +54,17 @@ function contrato(nombre: string, preparar: () => Promise<Banco>, terminar: () =
       expect(await b.repo.leer(hashCodigo(generarCodigo(), PEPPER))).toBeNull();
     });
 
+    it("cuenta una respuesta de la encuesta una sola vez por partida (F4-21)", async () => {
+      const h = hashCodigo(generarCodigo(), PEPPER);
+      await b.repo.crear(h, partida());
+      const base = (await b.repo.totalesEncuesta()).linux_antes?.linux_poco ?? 0;
+      expect(await b.repo.contarEncuesta(h, "linux_antes", "linux_poco")).toBe(true);
+      expect(await b.repo.contarEncuesta(h, "linux_antes", "linux_poco")).toBe(false);
+      // Ya contestó esa pregunta: otra respuesta tampoco cuenta.
+      expect(await b.repo.contarEncuesta(h, "linux_antes", "linux_nunca")).toBe(false);
+      expect((await b.repo.totalesEncuesta()).linux_antes?.linux_poco).toBe(base + 1);
+    });
+
     it("guarda solo con la revisión vigente y la incrementa", async () => {
       const h = hashCodigo(generarCodigo(), PEPPER);
       await b.repo.crear(h, partida());

@@ -113,6 +113,39 @@ describe("API de partidas", () => {
     expect((await leer(codigo)).json().partida).toMatchObject({ turno: 1, xp: 30 });
   });
 
+  it("la respuesta a '¿has usado Linux?' se cuenta una sola vez por partida al guardar (F4-21)", async () => {
+    const repo = repositorioEnMemoria();
+    await crearApp(repo);
+    const { codigo, partida } = (await crear()).json();
+    // Sin responder todavía: nada.
+    await guardar(codigo, { revision: 1, partida });
+    expect(await repo.totalesEncuesta()).toEqual({});
+    // Respondió "lo vi en una clase": cuenta una vez, aunque se guarde muchas veces.
+    const conRespuesta = { ...partida, flags: ["apunto_contrasena", "linux_poco"] };
+    await guardar(codigo, { revision: 2, partida: conRespuesta });
+    await guardar(codigo, { revision: 3, partida: conRespuesta });
+    expect(await repo.totalesEncuesta()).toEqual({ linux_antes: { linux_poco: 1 } });
+    // Otra partida que contesta "nunca".
+    const otra = (await crear()).json();
+    await guardar(otra.codigo, { revision: 1, partida: { ...otra.partida, flags: ["linux_nunca"] } });
+    expect(await repo.totalesEncuesta()).toEqual({ linux_antes: { linux_poco: 1, linux_nunca: 1 } });
+    // Las dos respuestas a la vez (partida manipulada) no cuentan.
+    const rara = (await crear()).json();
+    await guardar(rara.codigo, {
+      revision: 1,
+      partida: { ...rara.partida, flags: ["linux_nunca", "linux_poco"] },
+    });
+    expect(await repo.totalesEncuesta()).toEqual({ linux_antes: { linux_poco: 1, linux_nunca: 1 } });
+  });
+
+  it("si contar la encuesta falla, la partida se guarda igual (F4-21)", async () => {
+    const repo = repositorioEnMemoria();
+    await crearApp({ ...repo, contarEncuesta: () => Promise.reject(new Error("sin permiso")) });
+    const { codigo, partida } = (await crear()).json();
+    const r = await guardar(codigo, { revision: 1, partida: { ...partida, flags: ["linux_nunca"] } });
+    expect(r.statusCode).toBe(200);
+  });
+
   it("PUT rechaza partidas inválidas, cuerpos raros y códigos inexistentes", async () => {
     await crearApp();
     const { codigo, partida } = (await crear()).json();

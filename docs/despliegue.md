@@ -71,8 +71,23 @@ CREATE ROLE rastro_app LOGIN PASSWORD '<contraseña generada con openssl rand -h
 GRANT CONNECT ON DATABASE railway TO rastro_app;
 GRANT USAGE ON SCHEMA public TO rastro_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON partidas TO rastro_app;
+GRANT SELECT, INSERT, DELETE ON encuesta_partidas TO rastro_app;
+GRANT SELECT, INSERT, UPDATE ON encuesta_totales TO rastro_app;
 ```
+
+Si ya usabas `rastro_app` antes de la encuesta (F4-21), las dos tablas nuevas las crea la app con el usuario dueño: cambia un momento `DATABASE_URL` al dueño, abre el juego una vez (o guarda una partida) y regresa a `rastro_app` después de dar los dos `GRANT` de la encuesta. Mientras falten, las partidas se guardan igual; solo no se cuenta la encuesta (queda un aviso en el log).
 
 Luego cambia `DATABASE_URL` del servicio web para que use `rastro_app` (misma host y base, otro usuario y contraseña). Con ese usuario la app no crea tablas: solo DML.
 
 Opcional, endurecimiento: `REVOKE TEMP ON DATABASE railway FROM PUBLIC;`. Recomendado: una alerta de uso del volumen de Postgres en Railway (la app deja de crear y guardar partidas al pasar 2 GB de tabla).
+
+
+## Encuesta "¿has usado Linux antes?" (F4-21)
+
+En la bienvenida del Turno 0 Eduardo pregunta si ya usaste Linux. La respuesta queda como bandera en la partida (`linux_nunca` o `linux_poco`) y el servidor la cuenta **una vez por partida** al guardarla, sin ningún dato personal. Los totales no se borran con la retención de 60 días (quién contestó sí se olvida junto con su partida). Para verlos, en la consola de datos del servicio PostgreSQL:
+
+```sql
+SELECT respuesta, total FROM encuesta_totales WHERE pregunta = 'linux_antes' ORDER BY respuesta;
+```
+
+`linux_nunca` = "No, nunca"; `linux_poco` = "Lo vi en una clase, pero la verdad recuerdo muy poco". Solo cuentan las partidas creadas con número de empleado (las que se juegan sin conexión no llegan al servidor).
