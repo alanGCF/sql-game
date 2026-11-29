@@ -16,6 +16,7 @@ test("la página carga con WebGL2, sin errores y con cabeceras seguras", async (
 
   await expect(page.locator("canvas")).toBeVisible();
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  await page.evaluate(() => window.__planta7?.entrar?.());
   expect(await page.evaluate(() => window.__planta7?.webgl)).toBe(true);
   expect(errores).toEqual([]);
 });
@@ -27,6 +28,7 @@ test("las fuentes empaquetadas (D-25) cargan del mismo origen y se aplican", asy
   });
   await page.goto("/?test=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  await page.evaluate(() => window.__planta7?.entrar?.());
   await page.evaluate(() => document.fonts.ready);
   const r = await page.evaluate(async () => {
     await document.fonts.load('400 16px "Atkinson Hyperlegible"');

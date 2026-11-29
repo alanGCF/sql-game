@@ -22,6 +22,8 @@ async function captura(page: Page, nombre: string) {
 async function abrir(page: Page, extra = "") {
   await page.goto(`/?test=1${extra}`);
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  // En el Turno 0 iniciar sesión es un pendiente del pizarrón: ahí no se entra por adelantado.
+  if (!extra.includes("turno=0")) await page.evaluate(() => window.__planta7?.entrar?.());
 }
 
 async function mirar(page: Page, x: number, y: number) {

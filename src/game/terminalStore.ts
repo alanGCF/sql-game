@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { Shell } from "../engine";
-import { isTestMode } from "../test-hooks";
+import { isTestMode, setTestHook } from "../test-hooks";
 import { LIMPIAR_PANTALLA } from "../ui/ansi";
 import { usePartida } from "./partidaStore";
 
@@ -9,10 +9,6 @@ import { usePartida } from "./partidaStore";
  * usuario y tu contraseña. "usuario" y "contrasena" son los dos pasos de `login`; "abierta", ya en bash.
  */
 export type EstadoSesion = "usuario" | "contrasena" | "abierta";
-
-const parametros = new URLSearchParams(window.location.search);
-/** En pruebas la sesión ya está abierta, salvo que se pida (`&login=1`) o se juegue el Turno 0. */
-const conLogin = !isTestMode || parametros.has("login") || parametros.get("turno") === "0";
 
 export const ENCABEZADO_TTY = "Debian GNU/Linux 13 srv-sistemas tty1";
 export const PROMPT_LOGIN = "srv-sistemas login:";
@@ -70,9 +66,9 @@ const esperar = (ms: number) => new Promise((r) => setTimeout(r, isTestMode ? 0 
 export const useTerminal = create<EstadoTerminal>()((set, get) => ({
   // La sesión es la de la partida: los comandos pasan por la misión en curso (F3-02).
   shell: usePartida.getState().jornada.shell,
-  lineas: conLogin ? pantallaDeLogin() : [],
+  lineas: pantallaDeLogin(),
   ocupada: false,
-  sesion: conLogin ? "usuario" : "abierta",
+  sesion: "usuario",
   intentoUsuario: "",
   async ingresar(texto) {
     const s = get();
@@ -187,8 +183,19 @@ usePartida.subscribe((s, previo) => {
   if (s.jornada !== previo.jornada)
     useTerminal.setState({
       shell: s.jornada.shell,
-      lineas: conLogin ? pantallaDeLogin() : [],
-      sesion: conLogin ? "usuario" : "abierta",
+      lineas: pantallaDeLogin(),
+      sesion: "usuario",
       intentoUsuario: "",
     });
+});
+
+// Las pruebas que no son del inicio de sesión entran con tus credenciales por el mismo camino que el jugador
+// (usuario, Enter, contraseña, Enter) y luego limpian la pantalla, como con `clear`.
+setTestHook("entrar", async () => {
+  const t = useTerminal.getState();
+  if (t.sesion === "abierta") return;
+  const { usuario, contrasena } = usePartida.getState().credenciales();
+  if (t.sesion === "usuario") await t.ingresar(usuario);
+  await useTerminal.getState().ingresar(contrasena);
+  useTerminal.setState({ lineas: [] });
 });

@@ -12,7 +12,7 @@ async function cerrarDialogos(page: Page) {
 }
 
 async function alMonitor(page: Page) {
-  await page.goto("/?test=1&login=1");
+  await page.goto("/?test=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);
   await cerrarDialogos(page);
   await page.evaluate(() => window.__planta7?.setVista?.("monitor"));

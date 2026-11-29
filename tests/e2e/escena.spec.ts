@@ -13,6 +13,7 @@ async function cerrarDialogos(page: Page) {
 async function abrir(page: Page) {
   await page.goto("/?test=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  await page.evaluate(() => window.__planta7?.entrar?.());
   await page.evaluate(() => window.__planta7?.mirar?.(0, 0));
 }
 
@@ -376,6 +377,8 @@ async function empezarPrimerDia(page: Page, nombre: string) {
   await expect(menu).toBeHidden();
   await page.getByRole("button", { name: "Ya lo anoté" }).click();
   await cerrarDialogos(page);
+  // Turno nuevo: la computadora pide iniciar sesión.
+  await page.evaluate(() => window.__planta7?.entrar?.());
 }
 
 test("guardado (F4-12): termina T1-M1 y en otra computadora checa entrada con su número y sigue en T1-M2", async ({
@@ -825,6 +828,7 @@ test("pizarrón (F4-07): el plumón raya el pendiente y el post-it del favor cae
   test.setTimeout(120_000);
   await page.goto("/?test=1&animar=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  await page.evaluate(() => window.__planta7?.entrar?.());
   const cerrar = async () => {
     await cerrarDialogos(page);
   };
@@ -860,6 +864,7 @@ test("pizarrón (F4-07): el plumón raya el pendiente y el post-it del favor cae
 test("pizarrón (F4-07): con reducir movimiento se tacha sin animación", async ({ page }) => {
   await page.goto("/?test=1&animar=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  await page.evaluate(() => window.__planta7?.entrar?.());
   await cerrarDialogos(page);
   await page.getByRole("button", { name: "Ajustes" }).click();
   await page.getByLabel(/Reducir movimiento/).check();
@@ -923,6 +928,7 @@ test("calendario (F4-08): con T1 terminado, el día trae sus estrellas y su resu
 async function hastaLaVisitaDeDonChuy(page: Page, url = "/?test=1") {
   await page.goto(url);
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  await page.evaluate(() => window.__planta7?.entrar?.());
   const dialogo = page.getByTestId("dialogo");
   const cerrar = async () => {
     await cerrarDialogos(page);

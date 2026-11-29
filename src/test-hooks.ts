@@ -19,6 +19,8 @@ export interface TestHooks {
   };
   /** Tu usuario y tu contraseña de la partida (F4-18). */
   credenciales?: () => { usuario: string; contrasena: string };
+  /** Inicia sesión en la computadora con tus credenciales, como el jugador, y limpia la pantalla (F4-18). */
+  entrar?: () => Promise<void>;
   /** Hacia dónde mira la cámara (radianes) y en qué vista está (F4-19). */
   camara?: () => { yaw: number; pitch: number; vista: string };
   /** Muestra la pantalla negra con una fecha (F4-20). */

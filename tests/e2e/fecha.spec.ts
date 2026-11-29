@@ -24,6 +24,7 @@ test("fecha (F4-20): al empezar la partida sale la fecha del turno en negro y lu
 test("fecha (F4-20): se quita sola y con Enter", async ({ page }) => {
   await page.goto("/?test=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);
+  await page.evaluate(() => window.__planta7?.entrar?.());
   await page.evaluate(() => window.__planta7?.fecha?.("Miércoles 28 de octubre"));
   const fecha = page.getByTestId("pantalla-fecha");
   await expect(fecha).toHaveText("Miércoles 28 de octubre");
