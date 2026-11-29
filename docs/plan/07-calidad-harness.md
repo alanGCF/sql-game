@@ -91,7 +91,7 @@ En cada push a `develop` y `main` y en PRs:
 2. `npm run typecheck` · `npm run lint`
 3. `npm run test` (motor, servidor, contenido con 25 semillas)
 4. `npm run build` + `npm run size`
-5. `npm run e2e` (flujos) y job `capturas` (referencias en el contenedor de Playwright)
+5. `npm run e2e` (flujos) en un job por resolución (`desktop-720` y `desktop-1080` en paralelo, 25 min cada uno) y job `capturas` (referencias en el contenedor de Playwright)
 6. `npm audit --audit-level=high` · CodeQL (repo público; sube a Security y falla con hallazgos) · escaneo de secretos de GitHub
 7. Job `goldens` (`debian:stable`): recaptura y compara goldens (falla si el sistema real cambió)
 8. Job `imagen`: construye el Dockerfile, arranca el contenedor, comprueba `/healthz`, cabeceras, usuario `node` y que no pueda escribir su código
