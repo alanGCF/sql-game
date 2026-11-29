@@ -4,7 +4,7 @@
 
 ## Premisa
 
-**Industrias Ocotillo, Planta 7**, en **Ciudad Médanos** (ciudad ficticia de la frontera norte), fabrica calipers de freno para un cliente automotriz. Entras como **técnico de sistemas del turno vespertino** (15:30–00:00). Tu antecesora, la **Ing. Rebeca Salcido**, renunció de un día para otro. Lo único que dejó fue un `LEEME.txt` con una frase: *"no confíes en los números del turno nocturno"*.
+**Industrias Ocotillo, Planta 7**, en **Ciudad Médanos** (ciudad ficticia de la frontera norte), fabrica calipers de freno para un cliente automotriz. Estudias mecatrónica y te contrataron para Mantenimiento, pero Recursos Humanos te dio de alta en **Sistemas, turno vespertino** (15:30–00:00), en el lugar de la Ing. Rebeca Salcido; "mientras se aclara", ahí te quedas (T0). RH te dio de alta antes del viernes 23: R. alcanzó a crearte la cuenta. Tu antecesora, la **Ing. Rebeca Salcido**, renunció de un día para otro. Lo único que dejó fue un `LEEME.txt` con una frase: *"no confíes en los números del turno nocturno"*.
 
 Cada noche, a las **23:59**, un script instalado por un contratista de mantenimiento remoto cambia en la base de datos de producción los resultados de la prueba de fuga del **lote `{{lote}}`** de FALLA a PASA, para que el lote salga en el **embarque del sábado 14 de noviembre**. Las piezas defectuosas podrían terminar en autos reales.
 
@@ -64,8 +64,9 @@ Cada comentario es corto (≤ 280 caracteres), llega por visita o llamada y no g
 
 | Personaje | Rol | Usuario de sistema | Ext. | Voz | Función |
 |---|---|---|---|---|---|
-| **Jugador** | Técnico de sistemas, turno vespertino | `{{usuario}}`: su primer nombre en minúsculas sin acentos (F4-17; `tecnico` si no tiene letras) | 210 | — (nombre elegido) | Protagonista; sus pensamientos aparecen como globo de pensamiento |
-| **Eduardo Téllez** *(D-13)* | Sistemas Sr., de tu mismo departamento, 4 años en la planta | `etellez` | 214 | Voz cálida y sarcástica, siempre con prisa ("ando en piso, márcame") | **Te da las pistas por teléfono.** Se presenta en T0 y te enseña a jugar. Fuente de rumores. |
+| **Jugador** | Estudiante de mecatrónica (estudia en las mañanas); venía para Mantenimiento y RH le asignó Sistemas, turno vespertino. Se queda ahí "mientras se aclara" (T0) | `{{usuario}}`: su primer nombre en minúsculas sin acentos (F4-17; `tecnico` si no tiene letras) | 210 | — (nombre elegido) | Protagonista; sus pensamientos aparecen como globo de pensamiento |
+| **Eduardo Téllez** *(D-13)* | Sistemas Sr., de tu mismo departamento, 4 años en la planta | `etellez` | 214 | Voz cálida y sarcástica, siempre con prisa ("ando en piso, márcame") | **Te da las pistas por teléfono.** Le dicen Lalo. Se presenta en T0 y te enseña a jugar. Fuente de rumores. |
+| **Rafa** (Rafael, apellido por definir) | Gerente de Sistemas, turno matutino | — | — (no está en tu directorio) | No aparece; solo lo menciona Eduardo | En T0 Eduardo le consulta el error de RH y decide que te quedes "mientras se aclara". Nunca coincide contigo; no es sospechoso ni aliado. No confundir con el Lic. Treviño (gerente de planta, "Gerencia", ext. 100), que en T7 te da `sudo` porque Rafa no está en tu turno. |
 | **Jesús "Don Chuy" Ortega** | Supervisor de mantenimiento, 30 años en la planta | — | 301 | Coloquial, norteño, refranes, desconfía de "las máquinas" | Conecta lo físico con los datos ("la estación de fuga pita a las 11:59 y nadie la toca") |
 | **Ing. Rebeca Salcido ("R.")** | Ex ingeniera de sistemas y automatización | `rsalcido` | — | Precisa, escueta, irónica | Tutora indirecta vía notas escondidas; reaparece en T10 (D-12) |
 | **Ing. Karla Ibáñez** | Jefa de Calidad del turno | `kibanez` | 402 | Directa, presionada | Pide tickets; sus credenciales fueron usadas → sospechosa falsa; aliada desde T9 |
@@ -94,24 +95,20 @@ Alguien se acerca por el pasillo (sonido de pasos, globo de diálogo, puedes gir
 
 ## Turno 0 — Bienvenida (martes 27 de octubre)
 
-Objetivo: aprender los controles del juego dentro de la historia. Sin conceptos de Linux.
+Objetivo: aprender los controles del juego dentro de la historia. Sin conceptos de Linux. Guion aprobado por el usuario el 2026-11-28 (contenido: `content/misiones/turno-00/`).
 
-1. Apareces sentado. Tu escritorio está decorado: globos, un letrero "¡Bienvenid@, {{nombre}}!", una concha de pan y una taza con el logo de la planta.
-2. **Eduardo se acerca a presentarse.** Diálogo con respuesta del jugador:
-   - Eduardo: "¡Tú debes ser quien entra a sistemas! Soy Eduardo. Vamos a estar en el mismo departamento."
-   - Eduardo: "¿Ya te dieron el recorrido o te aventaron directo aquí?"
-   - **Jugador (elige):** "El lunes fue mi inducción a la planta." / "El lunes me dieron la inducción, pero no me acuerdo de nada." *(ambas dicen lo mismo con distinto tono)*
-   - Eduardo: "Uy, la de seguridad industrial. A todos nos dormían. Bueno, aquí lo que importa es esto…"
-3. Eduardo te enseña, uno por uno, con un pendiente en el pizarrón para cada cosa: mirar alrededor con el mouse → leer el post-it del monitor (tu contraseña) → abrir la libreta → revisar el calendario → marcarle desde el teléfono (ext. 214: "así me pides ayuda cuando me necesites; casi siempre ando en piso") → acercarte a la computadora, iniciar sesión tecleando la contraseña y alejarte.
-4. **Don Chuy pasa a saludar** de camino al taller: "¡Qué tal, joven! Aquí la planta habla; nomás hay que saberla oír." (Así ya lo conoces cuando aparece en el T1.)
-5. Ves tu **gafete** con tu número de empleado = tu código de partida *(D-15)*.
-6. Cierre: Eduardo: "Mañana empieza lo bueno. Ah, y no le hagas caso a lo que dicen de la ingeniera Salcido."
+1. Pantalla negra con la fecha. Apareces sentado; tu escritorio está decorado: globos, un letrero "¡Bienvenid@, {{nombre}}!", una concha y una taza nueva con el logo de la planta (la taza se queda).
+2. **Eduardo llega y se queda hasta terminar su parte** (efecto `conversacion`): se presenta ("me puedes decir Lalo"); le dices que venías para Mantenimiento porque estudias mecatrónica; lo va a revisar con Rafa, el gerente de Sistemas. Te da tu usuario y tu contraseña (se abre la libreta con ellos apuntados y "Ya la apunté"), te explica tu número de empleado (la tarjeta de RH con "Ya lo anoté", sin dejar de verlo: "apúntalo en las notas de tu teléfono personal"), te pregunta si has usado Linux ("No, nunca." / "Lo vi en una clase, pero la verdad recuerdo muy poco."; se registra, F4-21), te dicta los comandos del T1 (la libreta los apunta solo con su nombre), te explica los controles y su extensión (214) y se va a ayudarle a Karla.
+3. Pensamiento "Voy a apuntar todo en el pizarrón…" → un pendiente por objeto (libreta, pizarrón, calendario, gafete, taza, lonchera, foto, planta), "Computadora: iniciar sesión" y "Teléfono: llamar a Lalo (ext. 214)". Basta un clic en cada cosa; cada objeto deja un pensamiento.
+4. Al terminarlos, **Don Chuy pasa a presentarse** ("aquí la planta habla; nomás hay que saberla oír") y se va.
+5. Cierre por teléfono: Eduardo: "Ya hablé con Rafa; mientras se aclara lo tuyo, te quedas con nosotros." / "Mañana empieza lo bueno. Ah, y no le hagas caso a lo que dicen de la ingeniera Salcido."
+6. "Checar salida" → pantalla con la fecha del T1. En el calendario, el 27 queda con el sello "Bienvenida" (sin estrellas).
 
 ## Línea por turno
 
 | Turno | Fecha | Título | Dominio | Herramienta → avance de la trama |
 |---|---|---|---|---|
-| **1** | Mié 28 oct | Primer turno | Linux 0 | `pwd`, `ls`, `cd`, `cat`, `man` → lees el `LEEME.txt` de R.; el manual te enseña `ls -a` y aparece la carpeta oculta `.r/`. |
+| **1** | Mié 28 oct | Primer turno | Linux 0 | `pwd`, `ls`, `cd`, `cat`, `history`, `man` → lees el `LEEME.txt` de R.; el manual te enseña `ls -a` y aparece la carpeta oculta `.r/`. |
 | **2** | Jue 29 oct | Lo que dejó R. | Linux 1 | `ls -la`, `head`/`tail`/`less`, `mkdir`, `cp`, `mv`, comodines, `>`/`>>` → lees las notas de R. y **respaldas `.r/`** ("hazte una copia antes de que la borren"). |
 | **3** | Vie 30 oct | Los registros no mienten | Linux 2 | `grep`, `\|`, `wc`, `sort`, `uniq`, `cut` → en `auth.log` aparece `delta_svc` entrando cada noche a las `{{hora_acceso}}`. **Evento:** `.r/` original desaparece; tu respaldo es lo único que queda. `grep -r` encuentra el lote `{{lote}}` y `mes.db`. |
 | **4** | Lun 2 nov | El MES | SQL 1 | `sqlite3`, `SELECT`, `WHERE`, `AND/OR`, `ORDER BY`, `LIMIT` → todas las inspecciones de fuga del lote `{{lote}}` dicen PASA, pero el log del T3 registró alarmas a esas horas. Las últimas modificaciones las firma `kibanez`. |
@@ -200,7 +197,7 @@ Las filas se generan en el navegador con la semilla de la partida (`content/mund
 | `hora_acceso` | 23:50:00–23:58:59 | T3, T6 |
 | `ip_delta` | 10.7.3.20–10.7.3.250 | T5+ |
 | `puerto_api` | {8080, 8081, 8443, 9000} | T8 |
-| `contrasena_becario` | palabra + 2 dígitos de una lista | T0 (post-it) |
+| `contrasena_becario` | palabra + 2 dígitos de una lista | T0 (Eduardo la dicta; queda en la libreta) e inicio de sesión de cada turno |
 | `n_alarmas_fuga` | 9–23 | T3 |
 | `insp_por_hora` | 240–420 | T6 |
 | `pid_sync_mes` | 1200–9800 | T7 |
@@ -215,7 +212,7 @@ Tratamiento al jugador: neutro ("joven"), nunca "mi'jo"/"mi'ja" (el nombre lo el
 
 1. Cada misión avanza el misterio **un paso**; nunca dos revelaciones juntas.
 2. El briefing plantea el problema, no la solución.
-3. Máximo 280 caracteres por globo; 2–4 globos por diálogo. **Excepción:** una llamada que haces tú puede ser de 1 globo (el contacto está ocupado) y a lo más 4, contando la respuesta a tu opción. Las conversaciones **generales** de `content/llamadas/` se repiten de turno en turno: sin "hoy", fechas ni eventos.
+3. Máximo 280 caracteres por globo; 2–4 globos por diálogo. **Excepción:** una llamada que haces tú puede ser de 1 globo (el contacto está ocupado) y a lo más 4, contando la respuesta a tu opción. Las conversaciones **generales** de `content/llamadas/` se repiten de turno en turno: sin "hoy", fechas ni eventos. **Excepción:** una conversación guionada en el cubículo (efecto `conversacion`, como la bienvenida del T0) puede llevar hasta 20 globos alternando quién habla, con no más de 4 seguidos de la misma persona.
 4. Los comandos los explican Eduardo (por teléfono), las notas de R., el manual (`man`) y la libreta; los demás personajes nunca dan clases.
 5. Don Chuy conecta lo físico (ruidos, luces, cables, horarios) con los datos.
 6. Toda acusación necesita evidencia obtenida con una herramienta. Los rumores orientan, no resuelven.

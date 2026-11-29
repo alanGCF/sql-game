@@ -1,0 +1,163 @@
+# T0-M2 · Tutorial de los objetos del escritorio (F4-14): un pendiente por objeto; basta un clic en cada uno.
+# Iniciar sesión pide tu usuario y tu contraseña (F4-18) y "Llamar a Lalo" se cumple con su llamada (F4-02).
+# Al terminar pasa Don Chuy a presentarse y Eduardo llama para cerrar el día.
+id: t0-m02-tu-escritorio
+turno: 0
+orden: 2
+tipo: tutorial
+titulo: Tu escritorio
+duracion_estimada_min: 6
+ensena: []
+requiere: []
+entrega: pizarron
+host_inicial: srv-sistemas
+usuario_inicial: "{{usuario}}"
+cwd_inicial: "/home/{{usuario}}"
+
+briefing: []
+
+objetivos:
+  - id: iniciar-sesion
+    pendiente: "Computadora: iniciar sesión"
+    cuando: { flag: { nombre: inicio_sesion } }
+    pistas:
+      - La computadora está frente a ti; dale clic para acercarte.
+      - Te pide tu usuario y luego tu contraseña. Los apuntaste en la libreta cuando te los dicté.
+      - "Dale clic al monitor; teclea {{usuario}}, Enter, la contraseña de tu libreta y Enter. La contraseña no se ve al teclearla."
+  - id: llamar-a-lalo
+    pendiente: "Teléfono: llamar a Lalo (ext. 214)"
+    cuando: { flag: { nombre: llamo_companero } }
+    pistas:
+      - El teléfono está a tu izquierda, junto a la lonchera.
+      - Acércate al teléfono y márcame a mi extensión; viene en el directorio de la mampara.
+      - Dale clic al teléfono, teclea 214 y presiona Enter o "Llamar".
+  - id: ver-libreta
+    pendiente: Libreta
+    cuando: { flag: { nombre: uso_libreta } }
+    pistas:
+      - Tu libreta es la de espiral, a la derecha del teclado.
+      - "Ahí quedó lo que te dicté: tu usuario, tu contraseña y los comandos. Dale una revisada."
+      - Dale clic a la libreta azul, a la derecha del teclado.
+  - id: ver-pizarron
+    pendiente: Pizarrón
+    cuando: { flag: { nombre: uso_pizarron } }
+    pistas:
+      - El pizarrón está en la mampara de la derecha.
+      - De cerca se leen mejor tus pendientes; se tachan solos cuando los cumples.
+      - Dale clic al pizarrón de la mampara derecha.
+  - id: ver-calendario
+    pendiente: Calendario
+    cuando: { flag: { nombre: uso_calendario } }
+    pistas:
+      - El calendario está en la mampara de la izquierda.
+      - Ahí ves qué día es hoy y, al final de cada turno, cómo te fue.
+      - Dale clic al calendario de la mampara izquierda.
+  - id: ver-gafete
+    pendiente: Gafete
+    cuando: { flag: { nombre: uso_gafete } }
+    pistas:
+      - Tu gafete está sobre el escritorio, entre tú y el teclado.
+      - Trae tu nombre y tu número de empleado, tapado.
+      - Dale clic al gafete que está sobre el escritorio, del lado izquierdo del teclado.
+  - id: ver-taza
+    pendiente: Taza de café
+    cuando: { flag: { nombre: uso_taza } }
+    pistas:
+      - La taza nueva está a la derecha del escritorio.
+      - Es la de la planta, la del logo del ocotillo. Café hay en la máquina del pasillo.
+      - Dale clic a la taza que está a la derecha.
+  - id: ver-lonchera
+    pendiente: Lonchera
+    cuando: { flag: { nombre: uso_lonchera } }
+    pistas:
+      - Tu lonchera está a la izquierda, al fondo del escritorio.
+      - Ahí viene tu cena; el turno es hasta las doce.
+      - Dale clic a la lonchera, la caja azul que está junto al teléfono.
+  - id: ver-foto
+    pendiente: Foto
+    cuando: { flag: { nombre: uso_foto } }
+    pistas:
+      - Hay una foto junto a la lámpara.
+      - Algo tuyo en el escritorio; aquí pasas muchas horas.
+      - Dale clic a la foto que está junto a la lámpara, detrás del monitor.
+  - id: ver-planta
+    pendiente: Planta
+    cuando: { flag: { nombre: uso_planta } }
+    pistas:
+      - Hay una planta junto al monitor.
+      - Es del desierto, como todas aquí; aguanta casi todo.
+      - Dale clic a la planta del lado derecho del monitor.
+
+solucion:
+  - accion: uso_libreta
+  - accion: uso_pizarron
+  - accion: uso_calendario
+  - accion: uso_gafete
+  - accion: uso_taza
+  - accion: uso_lonchera
+  - accion: uso_foto
+  - accion: uso_planta
+  - accion: inicio_sesion
+  - accion: llamo_companero
+
+soluciones_alternativas:
+  - - accion: llamo_companero
+    - accion: inicio_sesion
+    - accion: uso_planta
+    - accion: uso_foto
+    - accion: uso_lonchera
+    - accion: uso_taza
+    - accion: uso_gafete
+    - accion: uso_calendario
+    - accion: uso_pizarron
+    - accion: uso_libreta
+
+contraejemplos:
+  - objetivo: iniciar-sesion
+    pasos:
+      - accion: uso_monitor
+  - objetivo: llamar-a-lalo
+    pasos:
+      - accion: uso_telefono
+  - objetivo: llamar-a-lalo
+    pasos:
+      - accion: uso_telefono
+      - accion: llamo_don_chuy
+
+libreta:
+  - pestana: historia
+    texto: "Primer día en Sistemas: ya conozco mi escritorio. Don Chuy, de Mantenimiento, pasó a presentarse. Me quedo en Sistemas mientras se aclara lo mío."
+
+recompensas:
+  xp: 0
+  logros: []
+
+eventos:
+  # Lo que piensas al usar cada cosa (oficina viva; el pendiente se tacha en el pizarrón).
+  "al_cumplir:ver-gafete":
+    - tipo: pensamiento
+      texto: En la foto del gafete salgo con cara de lunes. Y el número viene tapado; menos mal que lo apunté.
+  "al_cumplir:ver-taza":
+    - tipo: pensamiento
+      texto: Taza nueva con el ocotillo. El café de la máquina sabe a cartón, pero es gratis.
+  "al_cumplir:ver-lonchera":
+    - tipo: pensamiento
+      texto: Burritos de deshebrada para la cena. El turno es hasta las doce; más me vale.
+  "al_cumplir:ver-foto":
+    - tipo: pensamiento
+      texto: Mi foto en las dunas de Samalayuca. Algo en este escritorio tiene que ser mío.
+  "al_cumplir:ver-planta":
+    - tipo: pensamiento
+      texto: Una plantita del desierto. Si ella aguanta aquí, yo también.
+  al_completar:
+    - tipo: conversacion
+      de: don_chuy
+      lineas:
+        - texto: ¡Qué tal, joven! Soy Jesús Ortega, pero aquí todos me dicen Don Chuy. Soy el supervisor de Mantenimiento.
+        - texto: Ya me contó Lalo que tú venías para mi área. Mientras se arregla lo tuyo, cualquier cosa me marcas al taller, a la 301.
+        - texto: Y fíjate bien, que aquí la planta habla; nomás hay que saberla oír. ¡Qué gusto tenerte por acá!
+    - tipo: llamada_entrante
+      de: companero
+      texto:
+        - ¿Qué tal tu primer día en Sistemas? Ya hablé con Rafa; mientras se aclara lo tuyo, te quedas con nosotros. Ya puedes checar salida.
+        - Mañana empieza lo bueno. Ah, y no le hagas caso a lo que dicen de la ingeniera Salcido.

@@ -36,7 +36,7 @@ Corre en cada build, en CI y en el hook al editar YAML. Severidad **error** (rom
 | C2 | **Autosolución con muchas semillas:** `solucion` completa la misión con cada semilla del conjunto (25 en CI, 500 nocturno) | error |
 | C3 | Cada `soluciones_alternativas` también completa la misión | error |
 | C4 | Ningún `contraejemplos` cumple su objetivo | error |
-| C5 | La pista 3 de cada objetivo contiene un comando entre backticks que, ejecutado tras los pasos previos, cumple el objetivo | error |
+| C5 | La pista 3 de cada objetivo contiene un comando entre backticks que, ejecutado tras los pasos previos, cumple el objetivo (salvo objetivos de interfaz, `cuando: { flag }`: su pista 3 dice qué hacer) | error |
 | C6 | `requiere` ⊆ conceptos enseñados antes | error |
 | C7 | `ensena` ≤ 2 conceptos, todos existen en `curriculo.yaml` | error |
 | C8 | Comandos y banderas de `solucion` están en la superficie y ya se enseñaron | error |
@@ -44,11 +44,11 @@ Corre en cada build, en CI y en el hook al editar YAML. Severidad **error** (rom
 | C10 | Referencias válidas: personajes, contactos, hosts, rutas, tablas, conceptos, variables | error |
 | C11 | Determinismo: misma semilla → mismo estado final (hash) | error |
 | C12 | Todos los finales del T13 son alcanzables | error |
-| C13 | Duración 3–8 min y ≤ 3 objetivos | aviso |
+| C13 | Duración 3–8 min y ≤ 3 objetivos (un `tutorial` puede tener hasta 12, error del esquema) | aviso |
 | C14 | Ortografía es-MX de los textos visibles (`cspell-lib` con el español de cspell y `content/diccionario.txt`; ignora código entre backticks, `{{variables}}` y rutas) | aviso |
 | C15 | Ningún texto visible contiene la solución de un objetivo | aviso |
 | C16 | **Favores:** `ensena: []`, `refuerza` ya enseñado, `disponible_desde` entre 1 y 2 misiones después de la que enseña el concepto más reciente; no modifica banderas de la historia | error |
-| C17 | **Variabilidad:** al menos el 80 % de las respuestas esperadas cambian entre semillas (si no, la respuesta se puede memorizar) | aviso |
+| C17 | **Variabilidad:** al menos el 80 % de las respuestas esperadas cambian entre semillas (si no, la respuesta se puede memorizar); no aplica sin objetivos de respuesta (tutorial) | aviso |
 | C18 | Ningún texto contiene un valor que debería ser `{{variable}}` (detecta valores de ejemplo pegados a mano) | error |
 | C19 | **Llamadas** (`content/llamadas/`): un archivo por contacto con extensión, nombrado como su id; el contacto tiene paciencia; hay al menos una conversación general (sin `turnos` ni `requiere`); ids únicos; `requiere` pide una bandera que existe (efecto `flag` de una misión, `flag` de una opción o `llamo_<contacto>`); sin `{{variables}}` | error |
 

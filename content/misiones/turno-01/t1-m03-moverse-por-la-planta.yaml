@@ -19,7 +19,7 @@ briefing:
   - quien: don_chuy
     texto: Quiubo, joven, otra vez Don Chuy. La Línea 3 se me para sola en las noches y nadie me sabe decir por qué. Las máquinas no se cansan; si se paran, es por algo.
   - quien: don_chuy
-    texto: Eduardo dice que en esa computadora, en «diagonal ese-erre-ve, diagonal líneas», hay una carpeta por cada línea. Yo a las máquinas no les creo nada, pero a ver, ¿cuántos paros sin causa lleva la Línea 3 este mes?
+    texto: Lalo dice que en esa computadora, en «diagonal ese-erre-ve, diagonal líneas», hay una carpeta por cada línea. Yo a las máquinas no les creo nada, pero a ver, ¿cuántos paros sin causa lleva la Línea 3 este mes?
 
 objetivos:
   - id: ir-linea3

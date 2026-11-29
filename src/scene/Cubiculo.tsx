@@ -5,7 +5,7 @@ import { DoubleSide, type Group, type MeshStandardMaterial, Vector3 } from "thre
 import { enmascararCodigo } from "../../shared/codigo";
 import { inicioTurno } from "../engine/calendario";
 import { useAjustes } from "../game/ajustes";
-import { diaDeCalendario, resumenDelDia } from "../game/calendario";
+import { diaDeCalendario, diasConSello, resumenDelDia, selloDeTurno } from "../game/calendario";
 import { contenidoComun } from "../game/contenido";
 import { iluminacion } from "../game/hora";
 import { usePartida } from "../game/partidaStore";
@@ -15,6 +15,7 @@ import { directorio } from "../game/telefono";
 import { animarEnPruebas, isTestMode, setTestHook } from "../test-hooks";
 import { sonido } from "../ui/audio";
 import { Mat, useTexturaCanvas } from "./contexto";
+import { Decoracion, useTexturaTaza } from "./Decoracion";
 import { Interactivo } from "./Interactivo";
 import {
   dibujarCalendario,
@@ -26,6 +27,7 @@ import {
   dibujarPostIt,
   dibujarReloj,
   dibujarVentana,
+  type MarcaDia,
 } from "./texturas";
 import { Visitante } from "./Visitante";
 
@@ -47,7 +49,6 @@ const C = {
   plasticoOscuro: "#2b2d31",
   teclado: "#d9d6cf",
   piso: "#6c7077",
-  taza: "#e9e4da",
   techo: "#b9b8b2",
   pared: "#e4e2dc",
   libreta: "#3d5a80",
@@ -139,11 +140,7 @@ function Escritorio() {
 function Monitor() {
   const pantalla = useTexturaCanvas(1024, 600, dibujarPantalla);
   const vista = useEscena((s) => s.vista);
-  // shortcut: la contraseña real de la partida en el post-it hasta que Eduardo te la dé en el T0 (F4-14).
-  const clave = usePartida((s) => s.credenciales().contrasena);
-  const postIt = useTexturaCanvas(160, 160, dibujarPostIt(["pass:", clave]), clave);
   const postIt2 = useTexturaCanvas(160, 160, dibujarPostIt(["Eduardo", "ext. 214"]));
-  const codigo = usePartida((s) => s.codigo);
   const [cx, cy, cz] = MONITOR.centro;
   return (
     <Interactivo nombre="Computadora" vista="monitor">
@@ -164,15 +161,10 @@ function Monitor() {
           <meshBasicMaterial map={pantalla} color="#d8d8d8" toneMapped={false} />
         )}
       </mesh>
-      <mesh position={[cx - 0.29, cy + 0.12, cz]} rotation={[0, 0, 0.08]}>
-        <planeGeometry args={[0.07, 0.07]} />
-        <Mat color="#ffffff" mapa={postIt} />
-      </mesh>
       <mesh position={[cx + 0.29, cy - 0.1, cz]} rotation={[0, 0, -0.06]}>
         <planeGeometry args={[0.07, 0.07]} />
         <Mat color="#ffffff" mapa={postIt2} />
       </mesh>
-      {codigo && <PostItNumero codigo={codigo} pos={[cx - 0.3, cy - 0.06, cz]} />}
       {/* teclado y mouse */}
       <CajaRedonda pos={[0, ESCRITORIO_Y + 0.012, -0.2]} tam={[0.44, 0.022, 0.14]} color={C.teclado} />
       <CajaRedonda
@@ -250,23 +242,6 @@ function Libreta() {
   );
 }
 
-/** Post-it de Recursos Humanos con el número de empleado (F4-13, D-27 opción C). */
-function PostItNumero({ codigo, pos }: { codigo: string; pos: [number, number, number] }) {
-  const tex = useTexturaCanvas(
-    200,
-    200,
-    dibujarPostIt(["No. empleado", codigo.slice(0, 4), codigo.slice(4, 8), codigo.slice(8), "¡Anótalo!"]),
-    codigo,
-  );
-  return (
-    <mesh position={pos} rotation={[0, 0, -0.05]}>
-      <planeGeometry args={[0.085, 0.085]} />
-      <Mat color="#ffffff" mapa={tex} />
-    </mesh>
-  );
-}
-
-/** Post-it de un favor activo: el título partido en renglones cortos. */
 /** Parte un texto en renglones cortos de post-it (a mano, ~11 letras por renglón). */
 function renglonesPostIt(texto: string, primero?: string): string[] {
   const renglones = primero ? [primero] : [""];
@@ -279,6 +254,7 @@ function renglonesPostIt(texto: string, primero?: string): string[] {
   return renglones.slice(0, 5);
 }
 
+/** Post-it de un favor activo: el título partido en renglones cortos. */
 function PostItFavor({ titulo, pos }: { titulo: string; pos: [number, number, number] }) {
   const tex = useTexturaCanvas(
     160,
@@ -518,7 +494,15 @@ function Calendario() {
   const terminado = jornada.turnoCompletado();
   const completadas = jornada.completadas();
   const resumen = resumenDelDia(jornada.turno, completadas, terminado, []);
-  const marcas = { [hoy]: { estrellas: resumen.estrellas, favores: resumen.favores.length } };
+  const sello = selloDeTurno(jornada.turno.turno);
+  const marcas: Record<string, MarcaDia> = {
+    [hoy]: sello
+      ? { estrellas: null, favores: 0, ...(terminado ? { sello } : {}) }
+      : { estrellas: resumen.estrellas, favores: resumen.favores.length },
+  };
+  // Los días anteriores sin calificación (la bienvenida) llevan su sello (F4-14).
+  for (const d of diasConSello(jornada.turno.turno))
+    marcas[d.fecha] = { estrellas: null, favores: 0, sello: d.sello };
   const tex = useTexturaCanvas(512, 520, dibujarCalendario(hoy, marcas), `${hoy}|${JSON.stringify(marcas)}`);
   const clic = (e: ThreeEvent<MouseEvent>) => {
     if (vista !== "calendario" || !e.uv) return;
@@ -548,32 +532,39 @@ function ObjetosEscritorio() {
     `${nombre}|${numero}`,
   );
   const foto = useTexturaCanvas(200, 160, dibujarFoto);
+  const taza = useTexturaTaza();
   const hojaDirectorio = useTexturaCanvas(320, 260, DIBUJO_DIRECTORIO);
   return (
     <group>
       {/* Gafete */}
-      <Interactivo nombre="Gafete">
+      <Interactivo nombre="Gafete" bandera="uso_gafete">
         <mesh position={[-0.2, ESCRITORIO_Y + 0.002, -0.07]} rotation={[-Math.PI / 2, 0, 0.2]}>
           <planeGeometry args={[0.09, 0.055]} />
           <Mat color="#ffffff" mapa={gafete} />
         </mesh>
       </Interactivo>
       {/* Taza */}
-      <Interactivo nombre="Taza de café">
-        <mesh position={[0.62, ESCRITORIO_Y + 0.05, -0.28]} castShadow>
-          <cylinderGeometry args={[0.04, 0.035, 0.1, 24]} />
-          <Mat color={C.taza} />
+      <Interactivo nombre="Taza de café" bandera="uso_taza">
+        {/* La taza nueva con el logo de la planta (te la dan en el T0); el logo mira hacia ti. */}
+        <mesh position={[0.62, ESCRITORIO_Y + 0.05, -0.28]} rotation={[0, 0.87, 0]} castShadow>
+          <cylinderGeometry args={[0.04, 0.035, 0.1, 24, 1, true]} />
+          <Mat color="#ffffff" mapa={taza} />
+        </mesh>
+        {/* café adentro y fondo de la taza */}
+        <mesh position={[0.62, ESCRITORIO_Y + 0.088, -0.28]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.038, 24]} />
+          <Mat color="#3b2414" />
         </mesh>
       </Interactivo>
       {/* Lonchera */}
-      <Interactivo nombre="Lonchera">
+      <Interactivo nombre="Lonchera" bandera="uso_lonchera">
         <group position={[-0.7, ESCRITORIO_Y + 0.07, -0.66]} rotation={[0, 0.2, 0]}>
           <CajaRedonda pos={[0, 0, 0]} tam={[0.22, 0.14, 0.15]} color={C.lonchera} radio={0.025} />
           <CajaRedonda pos={[0, 0.08, 0]} tam={[0.12, 0.02, 0.02]} color="#222" />
         </group>
       </Interactivo>
       {/* Foto y planta */}
-      <Interactivo nombre="Foto">
+      <Interactivo nombre="Foto" bandera="uso_foto">
         <group position={[-0.25, ESCRITORIO_Y + 0.07, -0.68]} rotation={[-0.15, 0.2, 0]}>
           <Caja pos={[0, 0, -0.006]} tam={[0.13, 0.11, 0.01]} color="#4a3b2c" />
           <mesh position={[0, 0, 0]}>
@@ -582,7 +573,7 @@ function ObjetosEscritorio() {
           </mesh>
         </group>
       </Interactivo>
-      <Interactivo nombre="Planta">
+      <Interactivo nombre="Planta" bandera="uso_planta">
         <group position={[0.42, ESCRITORIO_Y, -0.66]}>
           <mesh position={[0, 0.045, 0]} castShadow>
             <cylinderGeometry args={[0.045, 0.035, 0.09, 20]} />
@@ -745,6 +736,7 @@ export function Cubiculo() {
       <Calendario />
       <ObjetosEscritorio />
       <Visitante />
+      <Decoracion />
     </group>
   );
 }

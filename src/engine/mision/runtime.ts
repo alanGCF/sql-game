@@ -139,8 +139,9 @@ export class MisionEnCurso {
     }));
   }
 
+  /** Lo que pasa al empezar la misión (la conversación de bienvenida del T0, F4-14), con las variables puestas. */
   efectosAlIniciar(): Efecto[] {
-    return this.mision.eventos?.al_iniciar ?? [];
+    return (this.mision.eventos?.al_iniciar ?? []).map((e) => this.efectoConTexto(e));
   }
 
   /** Evalúa los objetivos contra el estado actual (después de un comando ejecutado por fuera). */
@@ -170,6 +171,8 @@ export class MisionEnCurso {
   }
 
   private efectoConTexto(e: Efecto): Efecto {
+    if (e.tipo === "conversacion")
+      return { ...e, lineas: e.lineas.map((l) => ({ ...l, texto: this.texto(l.texto) })) };
     if (!("texto" in e)) return e;
     const t = e.texto;
     return { ...e, texto: typeof t === "string" ? this.texto(t) : t.map((x) => this.texto(x)) } as Efecto;

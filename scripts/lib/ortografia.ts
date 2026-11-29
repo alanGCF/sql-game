@@ -43,6 +43,7 @@ const NO_VISIBLE = new Set([
   "concepto",
   "pestana",
   "flag",
+  "accion",
   "nombre",
   "turnos",
   "contacto",

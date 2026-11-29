@@ -3,6 +3,7 @@ import { usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
 import { ControlesAjustes } from "./Ajustes";
 import { Calendario } from "./Calendario";
+import { ChecarSalida } from "./ChecarSalida";
 import { Dialogos } from "./Dialogos";
 import { Libreta } from "./Libreta";
 import { Menu } from "./Menu";
@@ -55,6 +56,8 @@ export function Capas() {
   const setVista = useEscena((s) => s.setVista);
   const enMenu = useEscena((s) => s.enMenu);
   const porAnotar = usePartida((s) => s.numeroPorAnotar !== null);
+  // En la bienvenida el número sale mientras Eduardo sigue hablando (F4-14).
+  const numeroEnPlatica = usePartida((s) => s.dialogos[0]?.accion === "numero_empleado");
   // Los diálogos esperan a que se quite la pantalla de la fecha (F4-20).
   const conFecha = useEscena((s) => s.fecha !== null);
   const [ajustes, setAjustes] = useState(false);
@@ -101,11 +104,12 @@ export function Capas() {
         </button>
       )}
       {/* Los diálogos esperan a que el jugador anote su número (D-27). */}
-      {!porAnotar && !conFecha && <Dialogos />}
+      {(!porAnotar || numeroEnPlatica) && !conFecha && <Dialogos />}
       {!enMenu && <NumeroEmpleado />}
       <Menu />
       <Pensamiento />
       <SonidoAmbiente />
+      <ChecarSalida />
       <PantallaFecha />
     </>
   );

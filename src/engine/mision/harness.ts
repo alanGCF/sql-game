@@ -193,7 +193,14 @@ export async function revisarMision(datos: unknown, o: OpcionesHarness): Promise
   if (da !== db) error("C11", "la misma semilla produce mundos distintos");
 
   // C17: las respuestas deben variar entre semillas para no poder memorizarse.
-  if (o.semillas > 1 && respuestasPorSemilla.length > 1 && new Set(respuestasPorSemilla).size === 1) {
+  // (Sin objetivos de respuesta, como en un tutorial, no aplica.)
+  const conRespuestas = m.objetivos.some((x) => "respuesta" in x.cuando);
+  if (
+    conRespuestas &&
+    o.semillas > 1 &&
+    respuestasPorSemilla.length > 1 &&
+    new Set(respuestasPorSemilla).size === 1
+  ) {
     aviso("C17", "ninguna respuesta cambia con la semilla: se puede memorizar");
   }
 

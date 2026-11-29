@@ -15,9 +15,17 @@ Ortega
 Delgado
 Ocotillo
 LEEME
+Samalayuca
+Lalo
+Rafa
 
 # Regionalismos y habla de planta
+mecatrónica
 nomás
+lonchera
+burrito
+burritos
+ocotillo
 quiubo
 porfa
 checar
@@ -31,6 +39,7 @@ scrap
 
 # Diminutivos
 completito
+plantita
 cortito
 minutito
 rapidito
@@ -46,6 +55,7 @@ scripts
 print
 concatenate
 listarlo
+teclearla
 listarla
 listarlos
 subcarpeta

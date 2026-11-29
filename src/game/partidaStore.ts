@@ -6,7 +6,14 @@ import { usuarioDe } from "../engine/usuario";
 import { isTestMode } from "../test-hooks";
 import { almacenIndexedDb } from "./almacen-idb";
 import { crearApiPartidas, type Motivo } from "./api";
-import { contenidoComun, turnoInicial, versionContenido } from "./contenido";
+import { fechaLarga } from "./calendario";
+import {
+  contenidoComun,
+  contenidoDeTurno,
+  siguienteTurno,
+  turnoInicial,
+  versionContenido,
+} from "./contenido";
 import { conTimbre, type Dialogo, dialogoDe, dialogosDe } from "./dialogos";
 import { aPartida, estadoDe, Guardian } from "./guardado";
 import { type ApunteLibreta, type EventoJornada, Jornada } from "./jornada";
@@ -42,14 +49,17 @@ function activas(j: Jornada) {
 }
 
 function pendientesDe(j: Jornada): Pendiente[] {
-  return activas(j).flatMap((mc) =>
-    mc.pendientes().map((p) => ({
-      mision: mc.mision.id,
-      titulo: mc.mision.titulo,
-      favor: mc.mision.tipo === "favor",
-      ...p,
-    })),
-  );
+  // La bienvenida del T0 no pone pendientes en el pizarrón (F4-14).
+  return activas(j)
+    .filter((mc) => mc.mision.en_pizarron !== false)
+    .flatMap((mc) =>
+      mc.pendientes().map((p) => ({
+        mision: mc.mision.id,
+        titulo: mc.mision.titulo,
+        favor: mc.mision.tipo === "favor",
+        ...p,
+      })),
+    );
 }
 
 interface EstadoPartida {
@@ -113,13 +123,17 @@ interface EstadoPartida {
   escucharBuzon: () => void;
   /** Cuelga la llamada que hizo el jugador (quita lo que faltaba de ella). */
   colgar: () => void;
+  /** Ya terminaste las misiones del turno (F4-14): aparece "Checar salida" si hay turno siguiente. */
+  turnoTerminado: boolean;
+  /** Checas salida: el turno siguiente empieza tras la pantalla negra con su fecha (F4-14, F4-20). */
+  checarSalida: () => void;
   /** Algo que hiciste en la interfaz (iniciar sesión, abrir la libreta…): pone su bandera y revisa objetivos. */
   marcar: (flag: string) => Promise<void>;
   /** Tu usuario y tu contraseña en el servidor (F4-17, F4-18). */
   credenciales: () => { usuario: string; contrasena: string };
 }
 
-// shortcut: el aviso de Eduardo pasa al contenido del Turno 0 (F4-14), donde él te recibe.
+/** Solo si la partida empieza después del T0 (pruebas): en el T0 Eduardo te lo dice en la bienvenida. */
 const AVISO_NUMERO =
   "Antes que se me olvide: Recursos Humanos te dejó tu número de empleado en un post-it, en tu monitor. Anótalo en tu libreta o en un papel; con él checas entrada en cualquier compu.";
 
@@ -171,6 +185,7 @@ function actualizado(j: Jornada, s: EstadoPartida, eventos: EventoJornada[]) {
     pendientes: pendientesDe(j),
     tickets: unirTickets(s.tickets, ticketsDe(activas(j), personajes)),
     dialogos: [...s.dialogos, ...dialogosConTimbre(eventos)],
+    turnoTerminado: j.turnoCompletado(),
   };
 }
 
@@ -185,20 +200,30 @@ function desdeJornada(j: Jornada) {
     tickets: ticketsDe(activas(j), personajes),
     eventos,
     dialogos: dialogosConTimbre(eventos),
+    turnoTerminado: j.turnoCompletado(),
   };
 }
+
+/**
+ * Turno con el que empieza una partida nueva: la bienvenida (T0, F4-14). En pruebas, el T1 salvo `&turno=0`
+ * (las e2e de T1 no repiten la bienvenida).
+ */
+const TURNO_DE_INICIO =
+  isTestMode && new URLSearchParams(window.location.search).get("turno") !== "0" ? 1 : 0;
+const turnoDeInicio = () => contenidoDeTurno(TURNO_DE_INICIO) ?? turnoInicial();
 
 /** Jornada de una partida: nueva → primer turno; a medias → se restaura sin repetir diálogos. */
 function jornadaDe(p: Partida): Jornada {
   // Tu cuenta en el servidor lleva tu nombre (F4-17).
   const jugador = usuarioDe(p.nombre);
-  if (esPartidaNueva(p)) return Jornada.iniciar(turnoInicial(), mundo, p.semilla, new Set(), jugador);
+  if (esPartidaNueva(p)) return Jornada.iniciar(turnoDeInicio(), mundo, p.semilla, new Set(), jugador);
+  const turno = contenidoDeTurno(p.turno) ?? turnoInicial();
   try {
-    return Jornada.restaurar(turnoInicial(), mundo, p.semilla, estadoDe(p), jugador);
+    return Jornada.restaurar(turno, mundo, p.semilla, estadoDe(p), jugador);
   } catch {
     // shortcut: si el contenido cambió y la misión guardada ya no existe, el turno empieza de nuevo con la
     // misma semilla (05-arquitectura.md §Persistencia pide reiniciar solo esa misión; llega con T2).
-    return Jornada.iniciar(turnoInicial(), mundo, p.semilla, new Set(), jugador);
+    return Jornada.iniciar(turno, mundo, p.semilla, new Set(p.flags), jugador);
   }
 }
 
@@ -210,7 +235,7 @@ function estadoGuardado(): EstadoGuardado {
 }
 
 // La escena detrás del menú usa una jornada sin guardar; en ?test=1 la semilla es fija.
-const inicial = Jornada.iniciar(turnoInicial(), mundo, isTestMode ? 1 : semillaAleatoria());
+const inicial = Jornada.iniciar(turnoDeInicio(), mundo, isTestMode ? 1 : semillaAleatoria());
 let guardadoProgramado: ReturnType<typeof setTimeout> | null = null;
 
 export const usePartida = create<EstadoPartida>()((set, get) => {
@@ -359,10 +384,15 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
     },
     anotado() {
       set({ numeroPorAnotar: null });
+      // En la bienvenida (F4-14) la tarjeta sale mientras Eduardo te explica el número: anotarlo sigue la plática.
+      if (get().dialogos[0]?.accion === "numero_empleado") get().avanzarDialogo();
     },
     ...desdeJornada(inicial),
     avanzarDialogo() {
+      const actual = get().dialogos[0];
       set({ dialogos: get().dialogos.slice(1) });
+      // Una línea de conversación puede dejar una bandera al pasarla (F4-14).
+      if (actual?.flag) void get().marcar(actual.flag);
     },
     async llamar(marcado) {
       const r = marcar(marcado, personajes);
@@ -380,6 +410,8 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
           ],
         );
         set({ dialogos: [...get().dialogos.filter((d) => !d.saliente), ...menu] });
+        // Eduardo contestó: cuenta como que le marcaste, aunque luego pidas pista (pendiente del T0, F4-14).
+        await get().marcar(`llamo_${r.id}`);
         return r;
       }
       const resultado = await platicar(r.id, true);
@@ -397,7 +429,14 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
       }
       if (a?.tipo === "pista" || a?.tipo === "pista_de") {
         const guion = llamadas[actual.quien];
-        const pendientes = get().jornada.pendientesParaPista();
+        // Las teclas 1–9 eligen: como mucho nueve pendientes en el menú (el T0 tiene diez, F4-14).
+        const pendientes = get().jornada.pendientesParaPista().slice(0, 9);
+        // Si ya no queda nada pendiente (p. ej. la llamada misma cumplió el último), solo platica.
+        if (!pendientes.length) {
+          set({ dialogos: resto });
+          await platicar(actual.quien, false);
+          return;
+        }
         const elegido = a.tipo === "pista_de" ? a : pendientes.length === 1 ? pendientes[0] : undefined;
         if (!elegido) {
           // Varios pendientes: ¿con cuál te atoraste? (el texto del pizarrón).
@@ -432,6 +471,16 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
     },
     colgar() {
       set({ dialogos: get().dialogos.filter((d) => !d.saliente) });
+    },
+    checarSalida() {
+      const { jornada, nombre, semilla } = get();
+      const siguiente = siguienteTurno(jornada.turno.turno);
+      if (!jornada.turnoCompletado() || !siguiente) return;
+      const j = Jornada.iniciar(siguiente, mundo, semilla, new Set(jornada.flags), usuarioDe(nombre));
+      set({ ...desdeJornada(j), postits: [] });
+      useEscena.getState().setVista("general");
+      useEscena.getState().mostrarFecha(fechaLarga(siguiente.turno));
+      guardar([{ tipo: "turno_completado", turno: jornada.turno.turno }]);
     },
     async marcar(flag) {
       const { jornada } = get();
@@ -471,7 +520,9 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
       const limpio = nombre.trim().slice(0, 40);
       const r = await guardian.empezar(limpio, versionContenido(), semillaAleatoria);
       cargar(r.partida, r.codigo);
-      if (r.codigo)
+      // En el T0 Eduardo te da el número en la bienvenida (F4-14); si se empieza en otro turno (pruebas),
+      // la tarjeta de Recursos Humanos sale aquí.
+      if (r.codigo && get().jornada.turno.turno !== 0)
         set({
           numeroPorAnotar: r.codigo,
           dialogos: [...get().dialogos, dialogoDe("companero", AVISO_NUMERO, false, personajes)],
@@ -488,7 +539,7 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
       if (guardadoProgramado) clearTimeout(guardadoProgramado);
       guardadoProgramado = null;
       await guardian.olvidar();
-      const j = Jornada.iniciar(turnoInicial(), mundo, isTestMode ? 1 : semillaAleatoria());
+      const j = Jornada.iniciar(turnoDeInicio(), mundo, isTestMode ? 1 : semillaAleatoria());
       set({
         ...desdeJornada(j),
         nombre: "",
@@ -516,3 +567,12 @@ if (typeof window !== "undefined")
   window.addEventListener("online", () => {
     void guardian.subir().then(() => usePartida.setState({ guardado: estadoGuardado() }));
   });
+
+// Usar un objeto del escritorio deja su bandera (pendientes del T0, F4-14): acercarte a la computadora, el
+// teléfono, la libreta, el pizarrón o el calendario.
+useEscena.subscribe((s, previo) => {
+  if (s.vista === previo.vista || s.vista === "general") return;
+  // La libreta que abre Eduardo en la bienvenida no cuenta como que tú la abriste.
+  if (usePartida.getState().dialogos[0]?.accion) return;
+  void usePartida.getState().marcar(`uso_${s.vista}`);
+});

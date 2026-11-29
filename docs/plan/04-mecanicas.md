@@ -29,10 +29,10 @@ Una misión dura 3–8 minutos. El juego guarda solo y en cada checkpoint actual
 | **Teléfono** de escritorio | Acercarse → directorio y teclado numérico | Pistas (Eduardo), rumores, favores, llamadas de la historia | T0 |
 | **Libreta de apuntes** | Abrir → hojear pestañas, escribir | Historia, comandos aprendidos, pistas recibidas, tus notas | T0 |
 | **Pizarrón** pequeño en la mampara | Acercarse | Pendientes del turno; se tachan al cumplirse; post-its de favores | T0 |
-| **Post-its** (monitor y pizarrón) | Clic → leer | Datos sueltos (tu contraseña en T0, extensiones), favores | T0 |
+| **Post-its** (monitor y pizarrón) | Clic → leer | Datos sueltos (la extensión de Eduardo, recordatorios), favores | T0 |
 | **Calendario** de pared | Acercarse → clic en un día | Avance de la partida, calificación de turnos anteriores, tiempo extra del sábado 7 | T0 |
 | **Gafete** | Clic | Tu nombre y número de empleado = código de partida *(D-15)* | T0 |
-| **Lonchera** | Abrir | Lo que te mandaron de comer ese día; a veces una nota | T1 |
+| **Lonchera** | Abrir | Lo que te mandaron de comer ese día; a veces una nota | T0 |
 | **Taza** | Clic → tomar café | Ambiente (sonido); se vacía durante el turno | T0 |
 | **Cajón** | Abrir | Cosas que olvidó R. (algunas son pistas de la historia), clips, un manual viejo | T1 |
 | **Reloj de pared** | Mirar | Hora del juego (15:30–00:00) | T0 |
@@ -133,7 +133,7 @@ Las entradas automáticas aparecen con animación de escritura a mano (los rengl
 
 - El pizarrón muestra los **pendientes del turno** (objetivos de la misión actual y siguientes del día). Al cumplirse, el plumón rojo los raya de izquierda a derecha (≈ 0.8 s) y aparece la palomita verde. El último pendiente de una misión no se alcanza a ver rayado: el pizarrón pasa de inmediato a la misión siguiente.
 - Los **favores** aparecen como post-its amarillos pegados en el pizarrón; al completarse, el post-it se arruga en su lugar y la bolita cae al **bote** que está en el piso, a la derecha del escritorio.
-- Post-its informativos (rosas, abajo del pizarrón; los 3 más recientes): los deja el efecto `postit` de una misión (contraseña en T0, extensiones, recordatorios de Eduardo) y se guardan con la partida (hasta 12).
+- Post-its informativos (rosas, abajo del pizarrón; los 3 más recientes): los deja el efecto `postit` de una misión (extensiones, recordatorios de Eduardo) y se guardan con la partida (hasta 12).
 - Con "reducir movimiento" no hay animaciones: el renglón aparece rayado y el post-it desaparece. Las animaciones piden cuadros solo mientras se mueven (ADR-018).
 
 ## Calendario
@@ -146,7 +146,7 @@ Las entradas automáticas aparecen con animación de escritura a mano (los rengl
 
 ## Código de partida (checkpoint)
 
-- **Nuevo ingreso:** escribes tu nombre; se genera un código de 12 caracteres (`K7QF-29XM-PL4D`, alfabeto sin caracteres ambiguos). Una tarjeta de Recursos Humanos lo muestra grande con "Anótalo en un papel" y "Ya lo anoté" (los diálogos esperan); además queda en un post-it del monitor, Eduardo lo menciona y el gafete del escritorio lo trae enmascarado *(D-15, D-26, D-27)*.
+- **Nuevo ingreso:** escribes tu nombre; se genera un código de 12 caracteres (`K7QF-29XM-PL4D`, alfabeto sin caracteres ambiguos). En la bienvenida del T0, Eduardo te lo explica y una tarjeta de Recursos Humanos lo muestra grande con "Ya lo anoté" sin dejar de verlo; ya no queda en un post-it (no se deja a la vista) y el gafete del escritorio lo trae enmascarado *(D-15, D-26, D-27, F4-14)*.
 - **Checkpoints:** al completar cada misión o favor y al terminar el turno, la partida se guarda en el servidor bajo ese código. Entre checkpoints, el progreso también se guarda en el navegador.
 - **Checar entrada:** en el menú tecleas el código y continúas desde el último checkpoint, en cualquier computadora.
 - El código es la única llave de la partida: quien lo tenga puede continuarla. No se piden correos ni contraseñas.
@@ -164,6 +164,7 @@ Las entradas automáticas aparecen con animación de escritura a mano (los rengl
 
 - **Turno** = un día laboral (T0–T13) + tiempo extra (TE) + epílogo.
 - **Misión principal:** 1–3 objetivos, 1–2 conceptos nuevos. Tipos: `ticket`, `investigacion`, `repaso`, `evento`, `final`.
+- **Tutorial (T0):** tipo `tutorial`, sin conceptos; sus objetivos se cumplen con banderas que pone la interfaz (abrir la libreta, iniciar sesión, llamar…), hasta 12 (uno por objeto del escritorio) y sin briefing; `en_pizarron: false` deja sin pendientes la bienvenida.
 - **Favor:** misión secundaria de repaso (`tipo: favor`), opcional, no afecta la historia.
 - **Objetivo:** condición verificable; aparece como pendiente en el pizarrón.
 

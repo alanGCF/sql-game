@@ -1,0 +1,89 @@
+# T0-M1 · martes 27 de octubre, 15:30. Tutorial (F4-14, guion aprobado por el usuario el 2026-11-28).
+# Eduardo llega al cubículo y se queda hasta terminar su parte: te da tu usuario y tu contraseña (se abren
+# en la libreta), te explica tu número de empleado, te pregunta si has usado Linux (la respuesta se registra,
+# F4-21), te dicta los comandos del T1 y te explica los controles. No hay pendientes en el pizarrón todavía.
+id: t0-m01-bienvenida
+turno: 0
+orden: 1
+tipo: tutorial
+titulo: Bienvenida
+duracion_estimada_min: 4
+ensena: []
+requiere: []
+entrega: visita
+host_inicial: srv-sistemas
+usuario_inicial: "{{usuario}}"
+cwd_inicial: "/home/{{usuario}}"
+en_pizarron: false
+
+briefing: []
+
+objetivos:
+  - id: escuchar-a-eduardo
+    pendiente: Escuchar a Eduardo
+    cuando:
+      flag: { nombre: bienvenida_terminada }
+    pistas:
+      - Eduardo te está explicando cómo funciona todo aquí.
+      - Lee lo que te dice y avanza con Enter o con el botón.
+      - Escucha a Eduardo hasta que se vaya a ayudarle a Karla.
+
+solucion:
+  - accion: apunto_contrasena
+  - accion: linux_nunca
+  - accion: apunto_comandos
+  - accion: bienvenida_terminada
+
+soluciones_alternativas:
+  - - accion: linux_poco
+    - accion: bienvenida_terminada
+
+contraejemplos:
+  - objetivo: escuchar-a-eduardo
+    pasos:
+      - accion: apunto_contrasena
+
+libreta:
+  - pestana: historia
+    texto: "Eduardo (le dicen Lalo, ext. 214) me recibió. RH me mandó a Sistemas aunque yo venía para Mantenimiento; él lo va a revisar con Rafa, el gerente de Sistemas."
+
+recompensas:
+  xp: 0
+  logros: []
+
+eventos:
+  al_iniciar:
+    - tipo: conversacion
+      de: companero
+      lineas:
+        - texto: ¡Tú debes ser quien entra a Sistemas! Soy Eduardo, vamos a estar en el mismo departamento. Pero me puedes decir Lalo si quieres.
+        - texto: ¿Ya te dieron el recorrido o te aventaron directo aquí?
+        - quien: jugador
+          texto: "El lunes me dieron la inducción, pero creo que hubo un error: yo venía para Mantenimiento. Estoy estudiando mecatrónica, no sistemas computacionales."
+        - texto: ¿En serio? Qué extraño, aunque la verdad no me sorprende; esos de RH siempre andan en las nubes. Déjame revisarlo con Rafa, nuestro gerente.
+        - quien: jugador
+          texto: Gracias, porque en verdad no sé nada de lo que debo hacer aquí.
+        - texto: "No te preocupes. Mira, para empezar apunta tu usuario y tu contraseña: tu usuario es {{usuario}} y tu contraseña es {{contrasena_becario}}."
+          accion: apuntar_contrasena
+        - texto: Con eso inicias sesión en la computadora al empezar cada turno. La contraseña no se ve cuando la tecleas; es normal. Y no se la enseñes a nadie.
+        - texto: "Y tu número de empleado es para cuando vayas a trabajar desde otro dispositivo. Ese no lo dejes a la vista: apúntalo en las notas de tu teléfono personal."
+          accion: numero_empleado
+        - texto: Por último, ¿has usado Linux antes?
+          opciones:
+            - texto: No, nunca.
+              flag: linux_nunca
+            - texto: Lo vi en una clase, pero la verdad recuerdo muy poco.
+              flag: linux_poco
+        - texto: "No importa. Apunta estos comandos, te van a servir para moverte por la terminal: pwd, ls, cat, cd, history y man."
+          accion: apuntar_comandos
+        - quien: jugador
+          texto: Gracias, los voy a investigar en mi casa.
+        - texto: Por nada. Te dejo, que tengo que ir a ayudarle a Karla, de Calidad.
+        - texto: "Ah, casi se me olvida: con el mouse volteas a ver lo que quieras; si le das clic a algo, te acercas o lo usas, y con Esc levantas la vista."
+        - texto: Interactúa con todo, y si tienes dudas de lo que tienes que hacer, en cualquier momento me marcas a mi extensión, la 214.
+          flag: bienvenida_terminada
+  al_completar:
+    - tipo: pensamiento
+      texto:
+        - Voy a apuntar todo en el pizarrón para que no se me olvide qué tengo que hacer.
+        - Venía a arreglar máquinas y acabé en Sistemas. Bueno, a darle.

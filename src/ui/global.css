@@ -1131,6 +1131,18 @@ fieldset.ajuste label {
   cursor: pointer;
   line-height: var(--linea);
 }
+/* Comandos dictados por Eduardo que todavía no aprendes: solo el nombre, en lápiz (F4-14). */
+.libreta-indice-dictado {
+  font-family: var(--fuente-mano);
+  font-size: 1.25em;
+  padding: 0 0.2em;
+  color: var(--tinta);
+  opacity: 0.75;
+  line-height: var(--linea);
+}
+.libreta-credenciales {
+  margin-bottom: 0.6em;
+}
 .libreta-indice-boton[aria-pressed="true"] {
   text-decoration: underline wavy #8cc7a1;
 }
@@ -1496,4 +1508,56 @@ fieldset.ajuste label {
   100% {
     opacity: 1;
   }
+}
+
+/* Sello de un día sin calificación en el calendario (F4-14). */
+.cal-sello {
+  display: inline-block;
+  border: 2px solid #2e7d6b;
+  color: #2e7d6b;
+  font-weight: 700;
+  padding: 0 0.4em;
+  border-radius: 4px;
+  transform: rotate(-4deg);
+}
+.cal-dia-sello {
+  cursor: default;
+}
+
+/* Checar salida al terminar el turno (F4-14). */
+.checar-salida {
+  position: fixed;
+  left: 50%;
+  bottom: 6vh;
+  transform: translateX(-50%);
+  z-index: 30;
+  font-size: calc(1.15rem * var(--escala, 1));
+  padding: 0.7em 1.6em;
+  border-radius: 999px;
+  border: 0;
+  background: #1f6b5a;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.checar-salida:focus-visible {
+  outline: 3px solid #f4d35e;
+  outline-offset: 3px;
+}
+
+/* En la bienvenida (F4-14): sin oscurecer la escena, a la izquierda, para seguir viendo a Eduardo. */
+.numero-fondo-platica {
+  background: none;
+  backdrop-filter: none;
+  place-items: start start;
+  padding: 4vh 0 0 3vw;
+  pointer-events: none;
+}
+.numero-fondo-platica .numero-tarjeta {
+  pointer-events: auto;
+  width: min(480px, calc(100vw - 32px));
+}
+.numero-fondo-platica .numero-grande {
+  white-space: nowrap;
+  font-size: 1.9em;
 }

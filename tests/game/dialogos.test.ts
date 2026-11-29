@@ -110,3 +110,44 @@ describe("visitas (F4-09)", () => {
     ]);
   });
 });
+
+describe("conversación guionada del Turno 0 (F4-14)", () => {
+  it("quien vino y tú, por turnos: tus líneas como 'Tú', todo cuenta como visita de quien vino", () => {
+    const ds = dialogosDe(
+      [
+        {
+          tipo: "efecto",
+          mision: "t0-m01-bienvenida",
+          efecto: {
+            tipo: "conversacion",
+            de: "companero",
+            lineas: [
+              { texto: "¡Hola!" },
+              { quien: "jugador", texto: "Gracias." },
+              { texto: "Apunta tu contraseña.", accion: "apuntar_contrasena" },
+              {
+                texto: "¿Has usado Linux?",
+                opciones: [
+                  { texto: "No", flag: "linux_nunca" },
+                  { texto: "Poco", flag: "linux_poco" },
+                ],
+              },
+              { texto: "Me voy.", flag: "bienvenida_terminada" },
+            ],
+          },
+        },
+      ],
+      personajes,
+    );
+    expect(ds.map((d) => [d.nombre, d.visita, d.visitante])).toEqual([
+      ["Eduardo Téllez", true, "companero"],
+      ["Tú", true, "companero"],
+      ["Eduardo Téllez", true, "companero"],
+      ["Eduardo Téllez", true, "companero"],
+      ["Eduardo Téllez", true, "companero"],
+    ]);
+    expect(ds[2]?.accion).toBe("apuntar_contrasena");
+    expect(ds[3]?.opciones?.map((o) => o.flag)).toEqual(["linux_nunca", "linux_poco"]);
+    expect(ds[4]?.flag).toBe("bienvenida_terminada");
+  });
+});

@@ -47,6 +47,10 @@ function efecto(e: Efecto): string | null {
     case "llamada_entrante":
     case "visita":
       return `[${e.tipo.replace("_", " ")}] ${nombre(e.de)}: ${globos(e.texto).join(" / ")}`;
+    case "conversacion":
+      return `[visita] ${e.lineas
+        .map((l) => `${l.quien === "jugador" ? "Tú" : nombre(l.quien ?? e.de)}: ${l.texto}`)
+        .join(" / ")}`;
     case "pensamiento":
       return `[pensamiento] ${globos(e.texto).join(" / ")}`;
     case "postit":
@@ -132,6 +136,11 @@ export async function correrSolucion(mc: MisionEnCurso): Promise<{ texto: string
         ? await respuestaEsperada(mc, p.responder.objetivo)
         : plantilla(p.responder.valor, mc.vars);
       linea = `?responder ${p.responder.objetivo} ${v}`;
+    } else if ("accion" in p) {
+      // Lo que haría la interfaz (Turno 0): abrir la libreta, iniciar sesión, llamar… (F4-14).
+      mc.flags.add(p.accion);
+      texto += `(en la interfaz: ${p.accion})\n${avance(mc, await mc.revisar())}`;
+      continue;
     } else {
       texto += "(los pasos SQL llegan con el motor SQL, F5)\n";
       continue;

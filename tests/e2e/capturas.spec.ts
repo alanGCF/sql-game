@@ -192,6 +192,34 @@ test("oficina viva (F4-15): alguien cruza a lo lejos, frente a la ventana", asyn
   await captura(page, "paseante.png");
 });
 
+test("turno 0 (F4-14): Eduardo en tu cubículo, la libreta con tus datos, el escritorio y el pizarrón", async ({
+  page,
+}) => {
+  await abrir(page, "&turno=0");
+  const dialogo = page.getByTestId("dialogo");
+  await expect(dialogo).toContainText("me puedes decir Lalo");
+  await captura(page, "t0-bienvenida.png");
+  // Hasta la línea de tu usuario y contraseña: la libreta se abre con ellos apuntados.
+  const libreta = page.getByTestId("libreta");
+  while (!(await libreta.isVisible())) await page.keyboard.press("Enter");
+  await expect(page.getByTestId("libreta-credenciales")).toBeVisible();
+  await captura(page, "t0-libreta-contrasena.png");
+  // El resto de la plática (opciones, "Ya lo…") hasta tu pensamiento del pizarrón.
+  for (let i = 0; i < 40; i++) {
+    if ((await dialogo.textContent())?.includes("acabé en Sistemas")) break;
+    const confirmar = page.getByRole("button", { name: /^Ya l/ });
+    if (await dialogo.getByRole("list", { name: "Responder" }).isVisible()) await page.keyboard.press("1");
+    else if (await confirmar.isVisible()) await confirmar.first().click();
+    else await page.keyboard.press("Enter");
+  }
+  await page.keyboard.press("Enter");
+  await expect(dialogo).toBeHidden();
+  await mirar(page, 0, 0);
+  await captura(page, "t0-escritorio.png");
+  await page.evaluate(() => window.__planta7?.setVista?.("pizarron"));
+  await captura(page, "t0-pizarron.png");
+});
+
 test("monitor: terminal con salida y app Tickets", async ({ page }) => {
   await abrir(page);
   await cerrarDialogos(page);

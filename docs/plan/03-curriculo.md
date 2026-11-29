@@ -92,6 +92,8 @@ Convención de IDs: `<dominio>.<área>.<concepto>`. Misión principal: `T<turno>
 
 | Misión | Tipo | Título | Nuevos conceptos | Objetivo verificable (resultado) | Avance de trama |
 |---|---|---|---|---|---|
+| T0-M1 | Tutorial | Bienvenida | — | Escuchar a Eduardo (usuario y contraseña a la libreta, número de empleado, "¿has usado Linux?", comandos del T1 solo con su nombre, controles) | Venías para Mantenimiento; Eduardo lo revisará con Rafa |
+| T0-M2 | Tutorial | Tu escritorio | — | Un clic en cada objeto del escritorio, iniciar sesión en la computadora y llamar a Lalo (ext. 214) | Don Chuy se presenta; Eduardo cierra con "no le hagas caso a lo que dicen de la ingeniera Salcido" |
 | T1-M1 | Ticket | ¿Dónde estoy? | `linux.nav.pwd`, `linux.nav.ls` | Responder la ruta completa de la carpeta actual y cuántos tickets hay en `~/tickets` (`{{n_tickets}}`) | Eduardo te deja el primer ticket; ves `LEEME.txt` y `tickets/` |
 | T1-M2 | Ticket | El LEEME | `linux.files.cat` | Encontrar con `cat` el ticket de Karla y dar su folio (`{{folio_karla}}`) + `LEEME.txt` leído + inicial con la que firmó | "No confíes en los números del turno nocturno — R." |
 | T1-M3 | Ticket | Moverse por la planta | `linux.nav.cd`, `linux.shell.atajos` | Estar en `/srv/lineas/linea3` + responder los paros sin causa de octubre (`{{paros_l3}}`) + usar `history` | La Línea 3 tiene "paros sin causa a las 23:59" |

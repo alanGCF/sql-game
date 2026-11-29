@@ -49,6 +49,10 @@ export interface TestHooks {
   paseo?: (ruta: number, quien: number, avance?: number) => void;
   /** Si alguien va caminando a lo lejos ahora. */
   paseante?: () => boolean;
+  /** Pone una bandera como si se hubiera usado un objeto del escritorio (F4-14), p. ej. "uso_taza". */
+  marcar?: (flag: string) => Promise<void>;
+  /** Fuerza la decoración de bienvenida con un estilo ("A" o "B") para la consulta estética (F4-14). */
+  decoracion?: (estilo: string) => void;
   /** Fija la hora que muestra la escena ("HH:MM", 24:00 = medianoche) para capturas de la ventana. */
   hora?: (hhmm: string) => void;
 }

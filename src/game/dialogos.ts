@@ -37,6 +37,12 @@ export interface Dialogo {
   timbre?: true;
   /** Lo dice alguien que vino al cubículo (F4-09): mientras tanto está parado detrás de la mampara. */
   visita?: true;
+  /** En una conversación (F4-14), quien vino al cubículo aunque la línea la digas tú. */
+  visitante?: string;
+  /** Lo que la interfaz hace con esta línea (F4-14): abrir la libreta con tus datos o los comandos, o tu número. */
+  accion?: "apuntar_contrasena" | "numero_empleado" | "apuntar_comandos";
+  /** Bandera que queda al pasar esta línea (F4-14). */
+  flag?: string;
 }
 
 /**
@@ -104,6 +110,23 @@ export function dialogosDe(
           : {}),
       }));
     }
+    if (f.tipo === "conversacion")
+      // F4-14: quien vino y tú, por turnos; tus líneas salen como subtítulo con "Tú".
+      return f.lineas.map((l) => {
+        const quien = l.quien ?? f.de;
+        const base =
+          quien === "jugador"
+            ? { forma: "subtitulo" as const, quien, nombre: "Tú", detalle: "", texto: l.texto }
+            : crear(quien, l.texto, false);
+        return {
+          ...base,
+          visita: true as const,
+          visitante: f.de,
+          ...(l.accion ? { accion: l.accion } : {}),
+          ...(l.flag ? { flag: l.flag } : {}),
+          ...(l.opciones ? { opciones: l.opciones.map((o) => ({ texto: o.texto, flag: o.flag })) } : {}),
+        };
+      });
     if (f.tipo === "pensamiento")
       return globos(f.texto).map((texto) => ({
         forma: "pensamiento" as const,

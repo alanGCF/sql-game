@@ -1,7 +1,15 @@
 import { useEffect } from "react";
+import type { Dialogo } from "../game/dialogos";
 import { usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
 import { sonido } from "./audio";
+
+/** Lo que dice el botón de una línea que pide algo (F4-14) y la bandera que deja al pulsarlo. */
+const CONFIRMAR: Record<NonNullable<Dialogo["accion"]>, { boton: string; flag?: string }> = {
+  apuntar_contrasena: { boton: "Ya la apunté", flag: "apunto_contrasena" },
+  apuntar_comandos: { boton: "Ya los apunté", flag: "apunto_comandos" },
+  numero_empleado: { boton: "Ya lo anoté" },
+};
 
 /** Iniciales para la tarjeta de llamada: sin títulos (Ing., Lic.) ni apodos entre comillas. */
 function iniciales(nombre: string): string {
@@ -30,6 +38,26 @@ export function Dialogos() {
   const contestar = usePartida((s) => s.contestar);
   const perder = usePartida((s) => s.perderLlamada);
   const enMenu = useEscena((s) => s.enMenu);
+  const marcar = usePartida((s) => s.marcar);
+  const codigo = usePartida((s) => s.codigo);
+  const accion = actual?.accion;
+  /** Pulsar "Ya la apunté" y compañía: deja su bandera, cierra la libreta y sigue la plática (F4-14). */
+  const confirmar = () => {
+    if (!accion) return avanzar();
+    if (accion === "numero_empleado") return usePartida.getState().anotado();
+    const flag = CONFIRMAR[accion].flag;
+    if (flag) void marcar(flag);
+    useEscena.getState().setVista("general");
+    avanzar();
+  };
+
+  // Al llegar a una línea que pide apuntar, se abre la libreta; la de tu número, la tarjeta (F4-14).
+  useEffect(() => {
+    if (!actual || enMenu) return;
+    if (actual.accion === "apuntar_contrasena" || actual.accion === "apuntar_comandos")
+      useEscena.getState().setVista("libreta");
+    if (actual.accion === "numero_empleado" && codigo) usePartida.setState({ numeroPorAnotar: codigo });
+  }, [actual, enMenu, codigo]);
 
   // Una llamada entrante suena un rato; si nadie contesta, se va al buzón (F4-04). Mientras, timbra (F4-10).
   useEffect(() => {
@@ -49,6 +77,7 @@ export function Dialogos() {
     sonido.balbuceo(actual.quien, actual.texto);
   }, [actual, enMenu]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: confirmar depende de `actual`, que ya está en la lista.
   useEffect(() => {
     if (!actual || enMenu) return;
     const opciones = actual.opciones?.length ?? 0;
@@ -66,7 +95,7 @@ export function Dialogos() {
       e.stopPropagation();
       if (actual.timbre) contestar();
       else if (opcion) void elegir(n - 1);
-      else if (opciones === 0) avanzar();
+      else if (opciones === 0) confirmar();
     };
     window.addEventListener("keydown", tecla, true);
     return () => window.removeEventListener("keydown", tecla, true);
@@ -110,6 +139,13 @@ export function Dialogos() {
         </li>
       ))}
     </ol>
+  ) : accion && !(accion === "numero_empleado" && !codigo) ? (
+    // La tarjeta del número trae su propio "Ya lo anoté".
+    accion === "numero_empleado" ? null : (
+      <button type="button" className="dialogo-siguiente dialogo-confirmar" onClick={confirmar}>
+        {CONFIRMAR[accion].boton} <kbd>Enter</kbd>
+      </button>
+    )
   ) : (
     <button type="button" className="dialogo-siguiente" onClick={avanzar}>
       {cuelga ? "Colgar" : ultimo ? "Cerrar" : "Siguiente"} <kbd>Enter</kbd>

@@ -34,6 +34,7 @@ setTestHook("partida", () => {
   };
 });
 setTestHook("credenciales", () => usePartida.getState().credenciales());
+setTestHook("marcar", (flag) => usePartida.getState().marcar(flag));
 setTestHook("fecha", (texto) => useEscena.getState().mostrarFecha(texto));
 
 setTestHook("pistas", () =>

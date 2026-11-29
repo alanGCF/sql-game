@@ -88,3 +88,14 @@ export function fechaLarga(turno: TurnoCompilado["turno"]): string {
   const sinComa = t.replace(",", "");
   return sinComa.charAt(0).toUpperCase() + sinComa.slice(1);
 }
+
+/** Los turnos que no se califican llevan un sello en lugar de estrellas (F4-14): la bienvenida. */
+export function selloDeTurno(turno: TurnoCompilado["turno"]): string | null {
+  return turno === 0 ? "Bienvenida" : null;
+}
+
+/** Días ya trabajados antes del turno en curso que muestran sello (por ahora, la bienvenida del T0). */
+export function diasConSello(turnoActual: TurnoCompilado["turno"]): { fecha: string; sello: string }[] {
+  if (typeof turnoActual !== "number" || turnoActual < 1) return [];
+  return [{ fecha: inicioTurno(0).slice(0, 10), sello: "Bienvenida" }];
+}

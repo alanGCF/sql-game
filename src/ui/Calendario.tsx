@@ -1,4 +1,4 @@
-import { resumenDelDia } from "../game/calendario";
+import { diasConSello, resumenDelDia, selloDeTurno } from "../game/calendario";
 import { usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
 
@@ -41,11 +41,19 @@ export function Calendario() {
   const elegirDia = useEscena((s) => s.elegirDia);
   const dia = resumenDelDia(jornada.turno, jornada.completadas(), jornada.turnoCompletado(), apuntes);
   const elegido = diaElegido === dia.fecha ? dia : null;
+  // La bienvenida (T0) no se califica: lleva sello (F4-14).
+  const sello = selloDeTurno(jornada.turno.turno);
 
   return (
     <>
       <nav className="cal-dias" aria-label="Días trabajados">
         <h3>Días trabajados</h3>
+        {diasConSello(jornada.turno.turno).map((d) => (
+          <div key={d.fecha} className="cal-dia cal-dia-sello">
+            <span className="cal-dia-fecha">{fechaCorta(d.fecha)}</span>
+            <span className="cal-sello">{d.sello}</span>
+          </div>
+        ))}
         <button
           type="button"
           className="cal-dia"
@@ -53,7 +61,15 @@ export function Calendario() {
           onClick={() => elegirDia(elegido ? null : dia.fecha)}
         >
           <span className="cal-dia-fecha">{fechaCorta(dia.fecha)}</span>
-          {dia.terminado ? <Estrellas n={dia.estrellas} /> : <span className="cal-pendiente">hoy</span>}
+          {dia.terminado ? (
+            sello ? (
+              <span className="cal-sello">{sello}</span>
+            ) : (
+              <Estrellas n={dia.estrellas} />
+            )
+          ) : (
+            <span className="cal-pendiente">hoy</span>
+          )}
           {dia.favores.length > 0 && (
             <span className="cal-favores">
               {dia.favores.length} {dia.favores.length === 1 ? "favor" : "favores"}

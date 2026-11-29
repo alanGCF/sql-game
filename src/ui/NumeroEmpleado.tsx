@@ -3,13 +3,15 @@ import { formatearCodigo } from "../../shared/codigo";
 import { usePartida } from "../game/partidaStore";
 
 /**
- * Tarjeta de Recursos Humanos con el número de empleado recién creado (F4-13, D-27 opción A). Aparece al
- * empezar el primer día, antes de los diálogos; el número también queda en un post-it del monitor (C).
+ * Tarjeta de Recursos Humanos con el número de empleado recién creado (F4-13, D-27 opción A). En el T0 sale
+ * cuando Eduardo te lo explica (F4-14); ya no queda en un post-it del monitor: no se deja a la vista.
  */
 export function NumeroEmpleado() {
   const codigo = usePartida((s) => s.numeroPorAnotar);
   const nombre = usePartida((s) => s.nombre);
   const anotado = usePartida((s) => s.anotado);
+  // En la bienvenida (F4-14) sale mientras Eduardo habla: sin oscurecer, para no dejar de verlo.
+  const enPlatica = usePartida((s) => s.dialogos[0]?.accion === "numero_empleado");
   const boton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export function NumeroEmpleado() {
 
   if (!codigo) return null;
   return (
-    <div className="numero-fondo">
+    <div className={enPlatica ? "numero-fondo numero-fondo-platica" : "numero-fondo"}>
       <section
         className="numero-tarjeta"
         role="dialog"
@@ -36,9 +38,9 @@ export function NumeroEmpleado() {
           </p>
           <p className="numero-grande">{formatearCodigo(codigo)}</p>
           <p>
-            <strong>Anótalo en un papel</strong> (o tómale foto). Si lo pierdes, no podemos recuperarlo.
+            <strong>Apúntalo en las notas de tu teléfono</strong> (o en un papel que guardes) y no lo dejes a
+            la vista. Si lo pierdes, no podemos recuperarlo.
           </p>
-          <p className="numero-nota">También te lo dejamos en un post-it, en tu monitor.</p>
           <button ref={boton} type="button" className="primario" onClick={anotado}>
             Ya lo anoté
           </button>

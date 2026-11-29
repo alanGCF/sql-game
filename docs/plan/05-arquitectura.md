@@ -162,7 +162,7 @@ Ejemplo comentado: `docs/ejemplos/mision-ejemplo.yaml`.
 |---|---|---|---|
 | `id` | `tN-mNN-slug` · `tN-fNN-slug` | sí | único |
 | `turno`, `orden` | int | sí | orden curricular |
-| `tipo` | `ticket \| investigacion \| repaso \| evento \| final \| favor` | sí | |
+| `tipo` | `ticket \| investigacion \| repaso \| evento \| final \| favor \| tutorial` | sí | `tutorial`: el T0, sin conceptos (F4-14) |
 | `titulo` | ≤ 40 car. | sí | |
 | `duracion_estimada_min` | 3–8 | sí | |
 | `ensena` | concepto[] (≤ 2) | sí | `[]` en `repaso`, `final`, `favor` |
@@ -174,14 +174,15 @@ Ejemplo comentado: `docs/ejemplos/mision-ejemplo.yaml`.
 | `apps` | app[] | no | apps del monitor visibles |
 | `variables` | mapa | no | variables propias de la misión |
 | `mundo.parches` | parche[] | no | archivo, dir, permisos, borrar, host, servicio, sql |
-| `briefing` | `{quien, texto ≤ 280}`[] (2–4) | sí | |
-| `objetivos` | `{id, pendiente, cuando, pistas[3]}`[] (1–3) | sí | `pendiente` = texto del pizarrón |
-| `solucion` | paso[] | sí | comando · `{responder}` · `{sql}` |
+| `briefing` | `{quien, texto ≤ 280}`[] (2–4; 0–4 en un `tutorial`) | sí | |
+| `objetivos` | `{id, pendiente, cuando, pistas[3]}`[] (1–3; hasta 12 en un `tutorial`) | sí | `pendiente` = texto del pizarrón; `cuando: { flag }` para objetivos de interfaz (T0) |
+| `en_pizarron` | boolean | no | `false`: sus pendientes no van al pizarrón (bienvenida del T0) |
+| `solucion` | paso[] | sí | comando · `{responder}` · `{sql}` · `{accion}` (lo que haría la interfaz: pone esa bandera, T0) |
 | `soluciones_alternativas` | paso[][] (≥ 1) | sí | |
 | `contraejemplos` | `{objetivo, pasos}`[] (≥ 1) | sí | |
 | `libreta` | entrada[] | no | entradas automáticas al completar |
 | `recompensas` | `{xp, logros[], adorno?}` | sí | |
-| `eventos` | mapa disparador (`al_iniciar`, `al_cumplir:<objetivo>`, `al_completar`) → efecto[] | no | efectos: `mensaje`, `llamada_entrante`, `visita` (con `de`), `pensamiento` (del protagonista, en su nube), `postit`, `wall`, `flag`. El `texto` de mensaje, llamada, visita y pensamiento es un globo o una lista de 2 a 4 (F4-06) |
+| `eventos` | mapa disparador (`al_iniciar`, `al_cumplir:<objetivo>`, `al_completar`) → efecto[] | no | efectos: `mensaje`, `llamada_entrante`, `visita` (con `de`), `conversacion` (guionada en el cubículo: `de` y hasta 20 `lineas` `{quien?, texto, accion?, opciones?, flag?}`; F4-14), `pensamiento` (del protagonista, en su nube), `postit`, `wall`, `flag`. El `texto` de mensaje, llamada, visita y pensamiento es un globo o una lista de 2 a 4 (F4-06) |
 
 ## Servidor (`server/`)
 

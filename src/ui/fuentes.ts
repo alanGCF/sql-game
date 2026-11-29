@@ -23,6 +23,7 @@ export const fuentesListas: Promise<void> =
           '400 16px "Atkinson Hyperlegible"',
           '700 16px "Atkinson Hyperlegible"',
           '400 16px "JetBrains Mono"',
+          '400 16px "Patrick Hand"',
         ].map((f) => document.fonts.load(f)),
       ).then(
         () => undefined,

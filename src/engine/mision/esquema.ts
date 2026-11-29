@@ -195,6 +195,42 @@ const Efecto = z.discriminatedUnion("tipo", [
       .max(3)
       .optional(),
   }),
+  /**
+   * Conversación guionada en tu cubículo (F4-14): quien vino (`de`) y tú hablan por turnos; una línea puede
+   * pedir algo a la interfaz (`accion`: abrir la libreta con tus datos o los comandos, mostrar tu número),
+   * dejar que elijas (`opciones`, cada una con su bandera) o poner una bandera al pasarla (`flag`).
+   */
+  z.strictObject({
+    tipo: z.literal("conversacion"),
+    de: z.string(),
+    lineas: z
+      .array(
+        z.strictObject({
+          quien: z.string().optional(),
+          texto: Texto280,
+          accion: z.enum(["apuntar_contrasena", "numero_empleado", "apuntar_comandos"]).optional(),
+          opciones: z
+            .array(
+              z.strictObject({
+                texto: z.string().min(1).max(90),
+                flag: z
+                  .string()
+                  .regex(/^[a-z0-9_]+$/)
+                  .optional(),
+              }),
+            )
+            .min(2)
+            .max(3)
+            .optional(),
+          flag: z
+            .string()
+            .regex(/^[a-z0-9_]+$/)
+            .optional(),
+        }),
+      )
+      .min(2)
+      .max(20),
+  }),
   /** Lo que piensa el protagonista, en su nube (F4-06). */
   z.strictObject({ tipo: z.literal("pensamiento"), texto: Globos }),
   z.strictObject({ tipo: z.literal("flag"), nombre: z.string() }),
@@ -239,11 +275,12 @@ export const MisionEsquema = z
     apps: z.array(z.enum(["terminal", "tickets", "correo", "datos", "red"])).optional(),
     variables: z.record(z.string(), GeneradorEsquema).optional(),
     mundo: z.strictObject({ parches: z.array(Parche) }).optional(),
-    briefing: z
-      .array(z.strictObject({ quien: z.string(), texto: Texto280 }))
-      .min(2)
-      .max(4),
-    objetivos: z.array(Objetivo).min(1).max(3),
+    /** El Turno 0 no trae briefing: lo que dicen va en sus eventos (F4-14). */
+    briefing: z.array(z.strictObject({ quien: z.string(), texto: Texto280 })).max(4),
+    /** Un tutorial puede tener un pendiente por objeto del escritorio (hasta 12). */
+    objetivos: z.array(Objetivo).min(1).max(12),
+    /** false: sus pendientes no van al pizarrón (la bienvenida del T0). */
+    en_pizarron: z.boolean().optional(),
     solucion: z.array(Paso).min(1),
     soluciones_alternativas: z.array(z.array(Paso).min(1)).min(1),
     contraejemplos: z.array(z.strictObject({ objetivo: z.string(), pasos: z.array(Paso).min(1) })).min(1),
@@ -264,6 +301,16 @@ export const MisionEsquema = z
     eventos: z.record(z.string(), z.array(Efecto)).optional(),
   })
   .superRefine((m, ctx) => {
+    if (m.tipo !== "tutorial") {
+      if (m.briefing.length < 2)
+        ctx.addIssue({ code: "custom", message: "el briefing lleva de 2 a 4 globos", path: ["briefing"] });
+      if (m.objetivos.length > 3)
+        ctx.addIssue({
+          code: "custom",
+          message: "máximo 3 objetivos (salvo un tutorial)",
+          path: ["objetivos"],
+        });
+    }
     const ids = m.objetivos.map((o) => o.id);
     if (new Set(ids).size !== ids.length)
       ctx.addIssue({ code: "custom", message: "ids de objetivos repetidos", path: ["objetivos"] });

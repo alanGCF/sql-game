@@ -51,6 +51,8 @@ const ENTRADA = 15 * 60 + 30;
 const SEGUNDOS_POR_LLAMADA = 120;
 /** Cerrar todas las misiones principales lleva el reloj hasta las 23:30 (deja aire para el cierre). */
 const MINUTOS_DE_MISIONES = 8 * 60;
+/** El Turno 0 (tutorial) termina a las 17:00. */
+const MINUTOS_DE_TUTORIAL = 90;
 
 export class Jornada {
   private indice = -1;
@@ -125,6 +127,8 @@ export class Jornada {
     if (e.mision) {
       j.principal = new MisionEnCurso(ref, shell, semilla, vars, j.flags, { restaurando: true });
       j.principal.cargarAvance(e.mision);
+      // Si cerraste a media bienvenida (nada cumplido todavía), la plática vuelve a empezar (F4-14).
+      if (j.principal.cumplidos.size === 0) j.encolarAlIniciar(j.principal);
     }
     // Favores ya ofrecidos (su misión de arranque ya empezó) y sin terminar: sus parches ya están en el mundo.
     const inicioDe = (id: string) => turno.misiones.findIndex((m) => m.id === id);
@@ -292,7 +296,14 @@ export class Jornada {
     this.cola.push({ tipo: "mision_iniciada", mision: m.id, titulo: m.titulo, favor });
     for (const b of mc.briefing())
       this.cola.push({ tipo: "dialogo", mision: m.id, entrega: m.entrega, ...b });
+    this.encolarAlIniciar(mc);
     return mc;
+  }
+
+  /** Los efectos al empezar una misión (la bienvenida del T0, F4-14). */
+  private encolarAlIniciar(mc: MisionEnCurso): void {
+    for (const efecto of mc.efectosAlIniciar())
+      this.cola.push({ tipo: "efecto", mision: mc.mision.id, efecto });
   }
 
   private siguiente(): void {
@@ -336,7 +347,10 @@ export class Jornada {
    */
   // shortcut: reparto uniforme por misión; revisar cuando F4 traiga eventos `reloj:HH:MM` y llamadas.
   private adelantarReloj(): void {
-    const meta = ENTRADA + ((this.indice + 1) / this.turno.misiones.length) * MINUTOS_DE_MISIONES;
+    // La bienvenida (tutorial, T0) es de tarde: llega a las 17:00 como mucho (F4-14).
+    const tutorial = this.turno.misiones.every((m) => m.tipo === "tutorial");
+    const minutos = tutorial ? MINUTOS_DE_TUTORIAL : MINUTOS_DE_MISIONES;
+    const meta = ENTRADA + ((this.indice + 1) / this.turno.misiones.length) * minutos;
     const falta = meta - this.minutoDelDia();
     if (falta > 0) this.shell.mundo.reloj.avanzar(Math.round(falta * 60));
   }

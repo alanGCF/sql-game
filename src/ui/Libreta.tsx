@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { inicioTurno } from "../engine/calendario";
-import { usuarioDe } from "../engine/usuario";
-import { contenidoComun, turnoInicial } from "../game/contenido";
+import { contenidoComun, contenidoDeTurno, turnoInicial } from "../game/contenido";
 import { type Bloque, type Inline, leerMarkdown } from "../game/markdown";
 import { LARGO_NOTA, MAX_NOTAS, usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
@@ -19,6 +18,20 @@ const PESTANAS: ReadonlyArray<readonly [Pestana, string]> = [
 const NO_PEGAR = "Mejor lo escribo yo, así se me queda.";
 
 const { paginas, conceptos } = contenidoComun().libreta;
+
+/**
+ * Los comandos que Eduardo te dicta en la bienvenida (F4-14): los del T1, en el orden en que se enseñan. Se
+ * apuntan solo con su nombre; su explicación llega al aprenderlos.
+ */
+const DICTADOS: readonly string[] = (() => {
+  const vistos: string[] = [];
+  for (const m of contenidoDeTurno(1)?.misiones ?? [])
+    for (const c of m.ensena) {
+      const p = conceptos[c];
+      if (p && !vistos.includes(p)) vistos.push(p);
+    }
+  return vistos;
+})();
 
 /** Cuántos apuntes de cada pestaña ya viste: los nuevos se escriben con animación (una vez por sesión). */
 const vistos: Record<Pestana, number> = {
@@ -79,6 +92,11 @@ function PaginaMd({ bloques }: { bloques: Bloque[] }) {
   );
 }
 
+function turnoActual(): number {
+  const t = usePartida.getState().jornada.turno.turno;
+  return typeof t === "number" ? t : 99;
+}
+
 /** Un apunte escrito a mano; si es nuevo, aparece trazándose (salvo con "reducir movimiento"). */
 function Apunte({ nuevo, retraso, children }: { nuevo: boolean; retraso: number; children: ReactNode }) {
   return (
@@ -95,14 +113,24 @@ function Apunte({ nuevo, retraso, children }: { nuevo: boolean; retraso: number;
  * notas no se puede pegar: todo se teclea.
  */
 export function Libreta() {
-  const [pestana, setPestana] = useState<Pestana>("historia");
+  // Si Eduardo te está dictando los comandos, la libreta se abre en Comandos (F4-14).
+  const accion = usePartida((s) => s.dialogos[0]?.accion);
+  const [pestana, setPestana] = useState<Pestana>(() =>
+    usePartida.getState().dialogos[0]?.accion === "apuntar_comandos" ? "comandos" : "historia",
+  );
+  const flags = usePartida((s) => s.jornada.flags);
+  const { usuario: miUsuario, contrasena } = usePartida.getState().credenciales();
+  // Tu usuario y contraseña quedan apuntados desde que Eduardo te los da (y en partidas que ya pasaron el T0).
+  const conCredenciales =
+    accion === "apuntar_contrasena" || flags.has("apunto_contrasena") || turnoActual() >= 1;
+  const dictados = accion === "apuntar_comandos" || flags.has("apunto_comandos") ? DICTADOS : [];
   const apuntes = usePartida((s) => s.apuntes);
   const pistas = usePartida((s) => s.pistas);
   const notas = usePartida((s) => s.notas);
   const agregarNota = usePartida((s) => s.agregarNota);
   const borrarNota = usePartida((s) => s.borrarNota);
   const turno = usePartida((s) => s.jornada.turno.turno);
-  const usuario = usuarioDe(usePartida((s) => s.nombre));
+  const usuario = miUsuario;
   const [borrador, setBorrador] = useState("");
   const [pagina, setPagina] = useState<string | null>(null);
   const raiz = useRef<HTMLElement>(null);
@@ -116,12 +144,18 @@ export function Libreta() {
     }
     return [...vistas];
   }, [apuntes]);
+  /** El índice: lo dictado por Eduardo (en su orden) y luego lo demás aprendido. */
+  const indice = [...dictados, ...comandos.filter((c) => !dictados.includes(c))];
   const abierta = pagina && comandos.includes(pagina) ? pagina : comandos.at(-1);
   const titulos = useMemo(
     () => new Map([...turnoInicial().misiones, ...turnoInicial().favores].map((m) => [m.id, m.titulo])),
     [],
   );
-  const cuantos = { historia: historia.length, comandos: comandos.length, pistas: pistas.length };
+  const cuantos = {
+    historia: historia.length + (conCredenciales ? 1 : 0),
+    comandos: indice.length,
+    pistas: pistas.length,
+  };
 
   // Lo que estaba antes de abrir no se anima; al salir, todo queda visto.
   const [antes] = useState(() => ({ ...vistos }));
@@ -156,9 +190,19 @@ export function Libreta() {
   };
 
   let contenido: ReactNode;
+  const credenciales = conCredenciales && (
+    <ul className="libreta-apuntes libreta-credenciales" data-testid="libreta-credenciales">
+      <Apunte nuevo={antes.historia === 0 && accion === "apuntar_contrasena"} retraso={0}>
+        Mi usuario: <strong>{miUsuario}</strong>
+        <br />
+        Mi contraseña: <strong>{contrasena}</strong>
+      </Apunte>
+    </ul>
+  );
   if (pestana === "historia")
     contenido = historia.length ? (
       <>
+        {credenciales}
         <p className="libreta-fecha">
           Turno {turno} · {fecha}
         </p>
@@ -174,23 +218,30 @@ export function Libreta() {
           ))}
         </ul>
       </>
+    ) : credenciales ? (
+      credenciales
     ) : (
       <p className="libreta-vacia">Todavía no hay nada. Lo importante de cada misión se anota aquí solo.</p>
     );
   else if (pestana === "comandos")
-    contenido = comandos.length ? (
+    contenido = indice.length ? (
       <div className="libreta-comandos">
-        <ul className="libreta-indice" aria-label="Comandos aprendidos">
-          {comandos.map((c, i) => (
+        <ul className="libreta-indice" aria-label="Comandos">
+          {indice.map((c, i) => (
             <li key={c} className={i >= antes.comandos ? "apunte-nuevo" : undefined}>
-              <button
-                type="button"
-                className="libreta-indice-boton"
-                aria-pressed={c === abierta}
-                onClick={() => setPagina(c)}
-              >
-                {c}
-              </button>
+              {comandos.includes(c) ? (
+                <button
+                  type="button"
+                  className="libreta-indice-boton"
+                  aria-pressed={c === abierta}
+                  onClick={() => setPagina(c)}
+                >
+                  {c}
+                </button>
+              ) : (
+                // Dictado por Eduardo y todavía sin aprender: solo el nombre (F4-14).
+                <span className="libreta-indice-dictado">{c}</span>
+              )}
             </li>
           ))}
         </ul>

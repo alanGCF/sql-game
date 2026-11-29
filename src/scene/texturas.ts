@@ -1,6 +1,6 @@
 /** Dibujos 2D para texturas del cubículo. Fuentes del sistema: no se descarga nada. */
 
-import { FUENTE_MONO, FUENTE_UI } from "../ui/fuentes";
+import { FUENTE_MANO, FUENTE_MONO, FUENTE_UI } from "../ui/fuentes";
 
 // Las mismas fuentes empaquetadas que la interfaz (D-25): las texturas se ven igual en todos los sistemas.
 const MONO = FUENTE_MONO;
@@ -46,6 +46,8 @@ const MESES = [
 export interface MarcaDia {
   estrellas: number | null;
   favores: number;
+  /** Un día sin calificación lleva su sello, p. ej. "Bienvenida" (F4-14). */
+  sello?: string;
 }
 
 export function dibujarCalendario(hoy: string, marcas: Readonly<Record<string, MarcaDia>> = {}) {
@@ -104,6 +106,22 @@ export function dibujarCalendario(hoy: string, marcas: Readonly<Record<string, M
         );
         ctx.font = `24px ${SANS}`;
       }
+      if (marca?.sello) {
+        // Sello de hule ladeado, en verde.
+        ctx.save();
+        ctx.translate(x + celda / 2 - 10, y + 30);
+        ctx.rotate(-0.18);
+        ctx.font = `bold 15px ${SANS}`;
+        const ancho = ctx.measureText(marca.sello).width + 10;
+        ctx.strokeStyle = "#2e7d6b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-ancho / 2, -14, ancho, 20);
+        ctx.fillStyle = "#2e7d6b";
+        ctx.fillText(marca.sello, -ancho / 2 + 5, 1);
+        ctx.restore();
+        ctx.lineWidth = 1;
+        ctx.font = `24px ${SANS}`;
+      }
       if (marca?.favores) {
         // Una palomita verde por cada favor hecho, abajo a la derecha.
         ctx.font = `bold 18px ${SANS}`;
@@ -145,15 +163,19 @@ export function dibujarPizarron(
     ctx.fillStyle = "#1f3b73";
     ctx.font = `bold 40px ${MANO}`;
     ctx.fillText("PENDIENTES", 30, 60);
-    ctx.font = `26px ${MANO}`;
+    // Con muchos pendientes (los objetos del escritorio en el T0, F4-14) la letra es más chica.
+    const apretado = renglones.length > 5;
+    const alto = apretado ? 26 : 32;
+    const separacion = apretado ? 8 : 16;
+    ctx.font = `${apretado ? 22 : 26}px ${MANO}`;
     if (!renglones.length) {
       ctx.fillText("Nada por ahora.", 36, 120);
       return;
     }
-    let y = 115;
+    let y = apretado ? 105 : 115;
     for (const r of renglones) {
       const lineas = envolver(ctx, r.texto, w - 110);
-      if (y + (lineas.length - 1) * 32 > h - 16) break;
+      if (y + (lineas.length - 1) * alto > h - 16) break;
       const avance = r.hecho ? (tachando.get(r.texto) ?? 1) : 0;
       const palomita = r.hecho && avance >= 1;
       ctx.fillStyle = palomita ? "#2e7d32" : "#1f3b73";
@@ -162,7 +184,7 @@ export function dibujarPizarron(
       const anchos = lineas.map((l) => ctx.measureText(l).width + 4);
       let porRayar = avance * anchos.reduce((a, b) => a + b, 0);
       lineas.forEach((l, i) => {
-        const yl = y + i * 32;
+        const yl = y + i * alto;
         ctx.fillStyle = r.hecho ? "#2e7d32" : "#1f3b73";
         ctx.fillText(l, 66, yl);
         const largo = Math.min(porRayar, anchos[i] ?? 0);
@@ -177,7 +199,7 @@ export function dibujarPizarron(
           ctx.stroke();
         }
       });
-      y += lineas.length * 32 + 16;
+      y += lineas.length * alto + separacion;
     }
   };
 }
@@ -367,4 +389,71 @@ export function dibujarDirectorio(filas: ReadonlyArray<readonly [string, string]
     });
     ctx.textAlign = "left";
   };
+}
+
+/** Letrero de cartulina de la bienvenida (T0, F4-14): plumón sobre papel, con el nombre del jugador. */
+export function dibujarLetrero(nombre: string) {
+  return (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    ctx.fillStyle = "#fbf6ea";
+    ctx.fillRect(0, 0, w, h);
+    // Orilla de colores, como cartulina recortada.
+    const colores = ["#e0702b", "#2e7d6b", "#f4d35e"];
+    for (let x = 0; x < w; x += 24) {
+      ctx.fillStyle = colores[(x / 24) % 3] ?? "#e0702b";
+      ctx.fillRect(x, 0, 24, 10);
+      ctx.fillRect(x, h - 10, 24, 10);
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#c0392b";
+    if (!nombre) {
+      ctx.font = `${Math.round(h * 0.42)}px ${FUENTE_MANO}`;
+      ctx.fillText("¡Bienvenid@!", w / 2, h / 2);
+      return;
+    }
+    ctx.font = `${Math.round(h * 0.3)}px ${FUENTE_MANO}`;
+    ctx.fillText("¡Bienvenid@,", w / 2, h * 0.36);
+    ctx.fillStyle = "#1f3b73";
+    const corto = nombre.length > 18 ? `${nombre.slice(0, 17)}…` : nombre;
+    ctx.font = `${Math.round(h * 0.34)}px ${FUENTE_MANO}`;
+    ctx.fillText(`${corto}!`, w / 2, h * 0.7);
+  };
+}
+
+/**
+ * Concha (pan dulce) en coordenadas de la media esfera: arriba del lienzo es la punta y abajo la orilla. Los
+ * surcos de azúcar son meridianos y abajo asoma el pan.
+ */
+export function dibujarConcha(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "#f1e2cc";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#c98a4b";
+  for (let i = 0; i < 12; i++) ctx.fillRect((i * w) / 12, 0, w * 0.025, h * 0.85);
+  ctx.fillRect(0, h * 0.82, w, h * 0.18);
+}
+
+/** Taza nueva con el logo de la planta (Industrias Ocotillo). */
+export function dibujarTazaLogo(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "#f5f2ea";
+  ctx.fillRect(0, 0, w, h);
+  // El logo va en el frente de la taza (un cuarto del ancho: la textura le da la vuelta).
+  const x0 = w * 0.62;
+  const ancho = w * 0.26;
+  ctx.fillStyle = "#e0702b";
+  ctx.fillRect(x0, h * 0.18, ancho, h * 0.5);
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 4;
+  // Un ocotillo: tallos largos que salen de la base.
+  const bx = x0 + ancho / 2;
+  const by = h * 0.62;
+  for (const dx of [-0.32, -0.14, 0, 0.16, 0.3]) {
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(bx + dx * ancho * 0.6, by - h * 0.2, bx + dx * ancho, by - h * 0.38);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#e0702b";
+  ctx.font = `bold ${Math.round(h * 0.13)}px ${SANS}`;
+  ctx.textAlign = "center";
+  ctx.fillText("OCOTILLO", bx, h * 0.84);
 }
