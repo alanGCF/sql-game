@@ -994,6 +994,8 @@ test("visitas (F4-09): con animación llega caminando, se queda y se va caminand
 });
 
 test("sonido (F4-10): lo que suena a lo lejos sale en subtítulo y se quita solo", async ({ page }) => {
+  // En CI a 1080 abrir y cerrar los diálogos puede llevarse casi todo el tiempo por omisión (30 s).
+  test.setTimeout(60_000);
   const errores: string[] = [];
   page.on("pageerror", (e) => errores.push(e.message));
   await abrir(page);
