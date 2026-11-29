@@ -34,7 +34,7 @@ El juego será público. Se asume que lo van a probar personas con conocimientos
 - [ ] `@fastify/helmet` con CSP: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'` (ajustar solo con ADR).
 - [ ] HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` restrictiva, `Cross-Origin-Opener-Policy: same-origin`.
 - [ ] Validación Zod de parámetros y cuerpo en cada ruta (esquemas en `shared/`); formato del código validado con regex y dígito verificador antes de consultar.
-- [ ] Consultas parametrizadas; usuario de base con permisos mínimos (solo la tabla `partidas`).
+- [ ] Consultas parametrizadas; usuario de base con permisos mínimos (solo DML sobre `partidas`, `encuesta_partidas` y `encuesta_totales`; ver `docs/despliegue.md`).
 - [ ] Límite de tasa por ruta (ver `05-arquitectura.md` §Servidor).
 - [ ] Errores sin trazas ni detalles internos hacia el cliente, incluida la URL malformada (`frameworkErrors`); logs con `pino` que registran solo método, **ruta declarada** (`/api/partida`; el código va en una cabecera que no se registra) e IP, sin cabeceras ni cuerpos; errores de la base solo con su código (SQLSTATE/errno).
 - [ ] Variables de entorno validadas al arrancar (`PORT`, `TRUST_PROXY_HOPS` 0–3, `DATABASE_URL`, `PARTIDAS_PEPPER` de 64 hex, `PARTIDAS_EN_MEMORIA` solo fuera de producción); un valor inválido detiene el proceso, sin repetir el valor en el error.
@@ -62,4 +62,5 @@ El juego será público. Se asume que lo van a probar personas con conocimientos
 
 - No se piden correos ni cuentas. El nombre del jugador es libre (se sugiere un apodo).
 - No hay analítica de terceros ni cookies. Logs del servidor sin cuerpos de petición, retenidos 14 días.
+- Encuesta del T0 (F4-21): la respuesta a "¿has usado Linux antes?" se cuenta de forma anónima, una vez por partida (solo el HMAC del código y la pregunta, sin respuesta, IP ni fecha; los totales no llevan fecha). Mencionarlo en el aviso de Créditos.
 - Aviso de privacidad breve en Créditos.

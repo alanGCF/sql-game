@@ -59,7 +59,8 @@ export function repositorioEnMemoria(ahora: () => number = Date.now): Repositori
       const k = `${hash.toString("hex")}|${pregunta}`;
       if (contestadas.has(k)) return false;
       contestadas.add(k);
-      const t = (totales[pregunta] ??= {});
+      const t = totales[pregunta] ?? {};
+      totales[pregunta] = t;
       t[respuesta] = (t[respuesta] ?? 0) + 1;
       return true;
     },
@@ -113,6 +114,10 @@ CREATE TABLE IF NOT EXISTS partidas (
   actualizada timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS partidas_actualizada ON partidas (actualizada);
+`;
+
+/** Tablas de la encuesta (F4-21), aparte: si no se pueden crear, las partidas siguen funcionando. */
+const MIGRACION_ENCUESTA = `
 CREATE TABLE IF NOT EXISTS encuesta_partidas (
   codigo_hash bytea NOT NULL CHECK (octet_length(codigo_hash) = 32),
   pregunta text NOT NULL CHECK (char_length(pregunta) BETWEEN 1 AND 40),
@@ -135,7 +140,8 @@ const LOTE_RETENCION = 1000;
  */
 export function repositorioPostgres(
   url: string,
-  alFallar: (codigo: string) => void = () => {},
+  /** `donde`: "pool" (una conexión inactiva se perdió) o "encuesta" (la limpieza de la encuesta, F4-21). */
+  alFallar: (codigo: string, donde: "pool" | "encuesta") => void = () => {},
 ): RepositorioPartidas {
   const pool = new pg.Pool({
     connectionString: url,
@@ -149,19 +155,12 @@ export function repositorioPostgres(
     application_name: "rastro-en-el-log",
   });
   // Un cliente inactivo que pierde la conexión emite "error"; sin este manejador tumbaría el proceso.
-  pool.on("error", (e) => alFallar(codigoDeError(e)));
+  pool.on("error", (e) => alFallar(codigoDeError(e), "pool"));
   let tabla: Promise<void> | null = null;
   const lista = () => {
-    // Las tablas de la encuesta (F4-21) llegaron después: también se crean si faltan.
     tabla ??= pool
-      .query<{ p: string | null; e: string | null; t: string | null }>(
-        `SELECT to_regclass('public.partidas') AS p, to_regclass('public.encuesta_partidas') AS e,
-                to_regclass('public.encuesta_totales') AS t`,
-      )
-      .then((r) => {
-        const f = r.rows[0];
-        return f?.p && f.e && f.t ? undefined : pool.query(MIGRACION);
-      })
+      .query<{ t: string | null }>("SELECT to_regclass('public.partidas') AS t")
+      .then((r) => (r.rows[0]?.t ? undefined : pool.query(MIGRACION)))
       .then(
         () => undefined,
         (e: unknown) => {
@@ -170,6 +169,28 @@ export function repositorioPostgres(
         },
       );
     return tabla;
+  };
+  // La encuesta (F4-21) se prepara por su lado. Si falla (p. ej. un usuario sin permiso de crear tablas y
+  // todavía sin ellas), solo falla contar; no se vuelve a intentar el DDL sino hasta 10 minutos después.
+  let encuesta: Promise<void> | null = null;
+  let encuestaFallo = 0;
+  const listaEncuesta = () => {
+    if (!encuesta && Date.now() - encuestaFallo < 600_000)
+      return Promise.reject(Object.assign(new Error("encuesta pendiente"), { code: "ENCUESTA_PENDIENTE" }));
+    encuesta ??= pool
+      .query<{ e: string | null; t: string | null }>(
+        "SELECT to_regclass('public.encuesta_partidas') AS e, to_regclass('public.encuesta_totales') AS t",
+      )
+      .then((r) => (r.rows[0]?.e && r.rows[0]?.t ? undefined : pool.query(MIGRACION_ENCUESTA)))
+      .then(
+        () => undefined,
+        (e: unknown) => {
+          encuesta = null;
+          encuestaFallo = Date.now();
+          throw e;
+        },
+      );
+    return encuesta;
   };
   return {
     async crear(hash, datos) {
@@ -217,12 +238,17 @@ export function repositorioPostgres(
         total += r.rowCount ?? 0;
         if ((r.rowCount ?? 0) < LOTE_RETENCION) break;
       }
-      // Quién contestó la encuesta se olvida con su partida; los totales se quedan (F4-21).
-      if (total)
+      // Quién contestó la encuesta se olvida con su partida; los totales se quedan (F4-21). Siempre se
+      // intenta (también si un día anterior falló) y su error no tapa lo que sí se borró.
+      try {
+        await listaEncuesta();
         await pool.query(
           `DELETE FROM encuesta_partidas e
            WHERE NOT EXISTS (SELECT 1 FROM partidas p WHERE p.codigo_hash = e.codigo_hash)`,
         );
+      } catch (e) {
+        alFallar(codigoDeError(e), "encuesta");
+      }
       return total;
     },
     async tamanoBytes() {
@@ -231,7 +257,7 @@ export function repositorioPostgres(
       return Number(r.rows[0]?.b ?? 0);
     },
     async contarEncuesta(hash, pregunta, respuesta) {
-      await lista();
+      await listaEncuesta();
       // En una sola sentencia: marcar la partida como contestada y, solo si es la primera vez, sumar.
       const r = await pool.query(
         `WITH nueva AS (
@@ -246,12 +272,16 @@ export function repositorioPostgres(
       return (r.rowCount ?? 0) === 1;
     },
     async totalesEncuesta() {
-      await lista();
+      await listaEncuesta();
       const r = await pool.query<{ pregunta: string; respuesta: string; total: string }>(
         "SELECT pregunta, respuesta, total FROM encuesta_totales",
       );
       const t: Record<string, Record<string, number>> = {};
-      for (const f of r.rows) (t[f.pregunta] ??= {})[f.respuesta] = Number(f.total);
+      for (const f of r.rows) {
+        const p = t[f.pregunta] ?? {};
+        p[f.respuesta] = Number(f.total);
+        t[f.pregunta] = p;
+      }
       return t;
     },
     async cerrar() {

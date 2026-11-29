@@ -11,7 +11,11 @@ const config = leerEntorno(process.env);
 
 const { partidas, falta } = modoPartidas(config, {
   postgres: (url) =>
-    repositorioPostgres(url, (codigo) => app.log.error({ codigo }, "conexión inactiva de Postgres perdida")),
+    repositorioPostgres(url, (codigo, donde) =>
+      donde === "pool"
+        ? app.log.error({ codigo }, "conexión inactiva de Postgres perdida")
+        : app.log.warn({ codigo }, "no se pudo limpiar la encuesta en la retención"),
+    ),
   memoria: repositorioEnMemoria,
 });
 

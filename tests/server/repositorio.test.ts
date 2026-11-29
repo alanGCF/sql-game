@@ -196,3 +196,54 @@ describe("retención programada", () => {
     }
   });
 });
+
+/**
+ * F4-21: con un usuario de base de permisos mínimos (solo DML sobre `partidas`) y sin las tablas de la
+ * encuesta, las partidas siguen funcionando; solo contar la encuesta falla.
+ */
+const URL_PG = process.env.PRUEBAS_PG_URL;
+describe.skipIf(!URL_PG)("Postgres: usuario solo-DML sin las tablas de la encuesta (F4-21)", () => {
+  const rol = `prueba_dml_${process.pid}`;
+  const clave = "solo-dml-pruebas";
+  let admin: pg.Client;
+  let repo: RepositorioPartidas;
+
+  beforeAll(async () => {
+    admin = new pg.Client({ connectionString: URL_PG });
+    await admin.connect();
+    // La tabla de partidas existe (la crea el dueño); las de la encuesta todavía no.
+    const dueno = repositorioPostgres(URL_PG as string);
+    await dueno.leer(hashCodigo(generarCodigo(), PEPPER));
+    await dueno.cerrar();
+    await admin.query("DROP TABLE IF EXISTS encuesta_partidas, encuesta_totales");
+    await admin.query(`DROP ROLE IF EXISTS ${rol}`);
+    await admin.query(`CREATE ROLE ${rol} LOGIN PASSWORD '${clave}'`);
+    await admin.query("REVOKE CREATE ON SCHEMA public FROM PUBLIC");
+    await admin.query(`GRANT USAGE ON SCHEMA public TO ${rol}`);
+    await admin.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON partidas TO ${rol}`);
+    const url = new URL(URL_PG as string);
+    url.username = rol;
+    url.password = clave;
+    repo = repositorioPostgres(url.toString());
+  });
+
+  afterAll(async () => {
+    await repo?.cerrar();
+    await admin.query(`DROP OWNED BY ${rol}`);
+    await admin.query(`DROP ROLE IF EXISTS ${rol}`);
+    await admin.end();
+  });
+
+  it("crear, leer y guardar funcionan; contar la encuesta se rechaza sin tumbar lo demás", async () => {
+    const h = hashCodigo(generarCodigo(), PEPPER);
+    expect(await repo.crear(h, partida())).toBe(true);
+    expect(await repo.guardar(h, partida("Dos"), 1)).toEqual({ tipo: "ok", revision: 2 });
+    await expect(repo.contarEncuesta(h, "linux_antes", "linux_poco")).rejects.toBeDefined();
+    // Después del fallo, lo demás sigue: no reintenta el DDL en cada operación.
+    expect((await repo.leer(h))?.revision).toBe(2);
+    await expect(repo.contarEncuesta(h, "linux_antes", "linux_poco")).rejects.toMatchObject({
+      code: "ENCUESTA_PENDIENTE",
+    });
+    expect(await repo.guardar(h, partida("Tres"), 2)).toEqual({ tipo: "ok", revision: 3 });
+  });
+});

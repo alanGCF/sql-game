@@ -325,7 +325,7 @@ async function contarEncuestas(
     try {
       await repo.contarEncuesta(hash, pregunta, respuesta);
     } catch (e) {
-      req.log.warn({ code: codigoDeError(e) }, "no se pudo contar la encuesta");
+      req.log.warn({ codigo: codigoDeError(e) }, "no se pudo contar la encuesta");
     }
   }
 }
