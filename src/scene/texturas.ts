@@ -391,8 +391,8 @@ export function dibujarDirectorio(filas: ReadonlyArray<readonly [string, string]
   };
 }
 
-/** Letrero de cartulina de la bienvenida (T0, F4-14): plumón sobre papel, con el nombre del jugador. */
-export function dibujarLetrero(nombre: string) {
+/** Tarjeta doblada de la bienvenida (T0, F4-14): plumón sobre cartulina, con el nombre del jugador. */
+export function dibujarTarjeta(nombre: string) {
   return (ctx: CanvasRenderingContext2D, w: number, h: number) => {
     ctx.fillStyle = "#fbf6ea";
     ctx.fillRect(0, 0, w, h);

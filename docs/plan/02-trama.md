@@ -45,7 +45,7 @@ Ambientación pura: **no cambian la historia** ni los objetivos.
 
 | Fecha | En el calendario | En el escritorio | Comentarios de los compañeros (ejemplos) |
 |---|---|---|---|
-| Mar 27 oct (T0) | "Bienvenida" | Globos, letrero, concha y taza nueva | Eduardo y Don Chuy te dan la bienvenida |
+| Mar 27 oct (T0) | "Bienvenida" | Globos, tarjeta con tu nombre, concha y taza nueva | Eduardo y Don Chuy te dan la bienvenida |
 | Sáb 31 oct | "Halloween" (fin de semana) | — (se ve el viernes 30) | Viernes 30: "¿Vas a disfrazarte el sábado o ya con el gafete das miedo?" |
 | Lun 2 nov (T4) | "Día de Muertos" | Papel picado, cempasúchil, pan de muerto en la lonchera | Comedor: "Hoy hay pan de muerto, pero ni le digas a Treviño." |
 | Sáb 7 nov (TE) | "Tiempo extra" | Oficina medio vacía, radio prendido | Eduardo: "¿Viniste en sábado? Te ganaste un café." |
@@ -97,7 +97,7 @@ Alguien se acerca por el pasillo (sonido de pasos, globo de diálogo, puedes gir
 
 Objetivo: aprender los controles del juego dentro de la historia. Sin conceptos de Linux. Guion aprobado por el usuario el 2026-11-28 (contenido: `content/misiones/turno-00/`).
 
-1. Pantalla negra con la fecha. Apareces sentado; tu escritorio está decorado: globos, un letrero "¡Bienvenid@, {{nombre}}!", una concha y una taza nueva con el logo de la planta (la taza se queda).
+1. Pantalla negra con la fecha. Apareces sentado; tu escritorio está decorado: globos atados al monitor, una tarjeta doblada "¡Bienvenid@, {{nombre}}!" en el escritorio, una concha y una taza nueva con el logo de la planta (la taza se queda).
 2. **Eduardo llega y se queda hasta terminar su parte** (efecto `conversacion`): se presenta ("me puedes decir Lalo"); le dices que venías para Mantenimiento porque estudias mecatrónica; lo va a revisar con Rafa, el gerente de Sistemas. Te da tu usuario y tu contraseña (se abre la libreta con ellos apuntados y "Ya la apunté"), te explica tu número de empleado (la tarjeta de RH con "Ya lo anoté", sin dejar de verlo: "apúntalo en las notas de tu teléfono personal"), te pregunta si has usado Linux ("No, nunca." / "Lo vi en una clase, pero la verdad recuerdo muy poco."; se registra, F4-21), te dicta los comandos del T1 (la libreta los apunta solo con su nombre), te explica los controles y su extensión (214) y se va a ayudarle a Karla.
 3. Pensamiento "Voy a apuntar todo en el pizarrón…" → un pendiente por objeto (libreta, pizarrón, calendario, gafete, taza, lonchera, foto, planta), "Computadora: iniciar sesión" y "Teléfono: llamar a Lalo (ext. 214)". Basta un clic en cada cosa; cada objeto deja un pensamiento.
 4. Al terminarlos, **Don Chuy pasa a presentarse** ("aquí la planta habla; nomás hay que saberla oír") y se va.
@@ -206,7 +206,7 @@ Las filas se generan en el navegador con la semilla de la partida (`content/mund
 | `piezas_l1`, `piezas_l2`, `piezas_l3` | 300–900 | T1 (piezas del turno matutino en `estado.txt`) |
 | `paros_l3` | 3–8 | T1-M3 (paros sin causa de la Línea 3 en octubre); siempre menor que `n_alarmas_fuga`: no toda alarma de fuga para la línea |
 
-Tratamiento al jugador: neutro ("joven"), nunca "mi'jo"/"mi'ja" (el nombre lo elige el jugador; el letrero del T0 dice "Bienvenid@").
+Tratamiento al jugador: neutro ("joven"), nunca "mi'jo"/"mi'ja" (el nombre lo elige el jugador; la tarjeta del T0 dice "Bienvenid@").
 
 ## Reglas de escritura
 

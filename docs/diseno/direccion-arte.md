@@ -43,7 +43,7 @@ izq│                                         │der
 | Taza | Con logo de la planta (regalo de bienvenida) | llena, a medias, vacía |
 | Reloj de pared | Visible arriba | hora del juego |
 | Adornos | Foto, plantita, figurita, papeles, envolturas, clips | aumentan con favores *(D-16)* |
-| Decoraciones de fecha | Globos y letrero con tu nombre, concha en servilleta (T0, `src/scene/Decoracion.tsx`; estilo A mientras el usuario elige entre A y B), calabaza (T3), papel picado y cempasúchil (T4). La taza nueva con el logo del ocotillo llega en el T0 y se queda | por día |
+| Decoraciones de fecha | Globos atados a la esquina del monitor y tarjeta doblada con tu nombre parada en el escritorio (mezcla elegida por el usuario el 2026-11-29: globos de A, tarjeta de B), concha en servilleta (T0, `src/scene/Decoracion.tsx`), calabaza (T3), papel picado y cempasúchil (T4). La taza nueva con el logo del ocotillo llega en el T0 y se queda | por día |
 
 ## Estilo elegido: C · Estilizado limpio (D-08)
 
