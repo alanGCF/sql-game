@@ -56,7 +56,7 @@ objetivos:
     pendiente: Gafete
     cuando: { flag: { nombre: uso_gafete } }
     pistas:
-      - Tu gafete está sobre el escritorio, entre tú y el teclado.
+      - Tu gafete está sobre el escritorio, del lado izquierdo del teclado.
       - Trae tu nombre y tu número de empleado, tapado.
       - Dale clic al gafete que está sobre el escritorio, del lado izquierdo del teclado.
   - id: ver-taza

@@ -33,7 +33,7 @@ objetivos:
           - si: ["-l", "l"]
             texto: Esa muestra los detalles de cada archivo, no los ocultos. Sigue buscando en el manual.
     pistas:
-      - Yo tampoco me sé todas las opciones de memoria, eh. Para eso está el manual; pídeselo a la terminal.
+      - Yo tampoco me sé todas las opciones de memoria, eh. Para eso está el manual; el comando para pedirlo lo apuntaste en tu libreta el primer día.
       - Las opciones son letras con guion que van después del comando, como -l. man y el nombre del comando te abre su manual; busca la que habla de lo que empieza con punto.
       - Teclea `man ls` y fíjate en la primera opción de la lista.
   - id: leer-hola

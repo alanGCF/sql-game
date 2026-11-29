@@ -23,6 +23,50 @@ export function normalizarRespuesta(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
 }
 
+const NUMEROS = [
+  "cero",
+  "uno",
+  "dos",
+  "tres",
+  "cuatro",
+  "cinco",
+  "seis",
+  "siete",
+  "ocho",
+  "nueve",
+  "diez",
+  "once",
+  "doce",
+  "trece",
+  "catorce",
+  "quince",
+  "dieciseis",
+  "diecisiete",
+  "dieciocho",
+  "diecinueve",
+  "veinte",
+];
+
+/** El número de una respuesta como "8", "8 paros" u "ocho"; null si no es solo un número (F4-16). */
+function numeroDe(normalizada: string): number | null {
+  const m = /^(\d+|[a-z]+)(?: [a-z]+)?$/.exec(normalizada);
+  if (!m?.[1]) return null;
+  if (/^\d+$/.test(m[1])) return Number(m[1]);
+  const i = NUMEROS.indexOf(m[1] === "una" || m[1] === "un" ? "uno" : m[1]);
+  return i >= 0 ? i : null;
+}
+
+/**
+ * ¿La respuesta dada vale por la esperada? Igual sin mayúsculas, acentos ni espacios de más; y si se espera
+ * un número, también con su unidad ("8 paros") o escrito con letra ("ocho") (playtest de novato, F4-16).
+ */
+export function coincideRespuesta(esperada: string, dada: string): boolean {
+  const e = normalizarRespuesta(esperada);
+  const d = normalizarRespuesta(dada);
+  if (e === d) return true;
+  return /^\d+$/.test(e) && numeroDe(d) === Number(e);
+}
+
 function nodo(e: EstadoMision, ruta: string): VNode | null {
   try {
     return e.shell.mundo.vfs.lookup(ruta);
@@ -117,8 +161,7 @@ export async function evaluar(p: Predicado, e: EstadoMision, objetivo: string): 
           : "";
     // {{esperado}} en acepta_tambien permite variantes del valor calculado ("T-{{esperado}}").
     const otras = (r.acepta_tambien ?? []).map((a) => a.replaceAll("{{esperado}}", esperado));
-    const validas = [esperado, ...otras].map(normalizarRespuesta);
-    return validas.includes(normalizarRespuesta(dada));
+    return [esperado, ...otras].some((v) => coincideRespuesta(v, dada));
   }
   if ("flag" in p) return e.flags.has(p.flag.nombre);
   if ("sesion_en" in p) {

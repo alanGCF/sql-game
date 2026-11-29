@@ -40,6 +40,32 @@ export function glosaError(ctx: Contexto, operando: string, e: unknown): void {
     } catch {
       // la carpeta tampoco existe; sigue con la glosa general
     }
+    // Errores típicos de novato (playtest, F4-16).
+    const existe = (ruta: string) => {
+      try {
+        ctx.vfs.lookup(ruta, ctx.sesion.usuario);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    if (!operando.startsWith("/") && !operando.startsWith(".") && existe(normalizar("/", operando))) {
+      ctx.glosa(`¿Te faltó la diagonal del principio? \`/${operando}\``);
+      return;
+    }
+    const sinAcento = operando.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (sinAcento !== operando && existe(normalizar(ctx.sesion.cwd, sinAcento))) {
+      ctx.glosa(`Aquí los nombres no llevan acento: ¿será \`${sinAcento}\`?`);
+      return;
+    }
+    if (existe(`${abs}.txt`)) {
+      ctx.glosa(`Los archivos llevan su extensión: ¿será \`${operando}.txt\`?`);
+      return;
+    }
+    if (operando.startsWith("/") && existe(padre(abs)) && padre(abs) !== "/") {
+      ctx.glosa(`No existe "${operando}". Revisa qué hay con \`ls ${padre(abs)}\`.`);
+      return;
+    }
     ctx.glosa(`No existe "${operando}" aquí. Usa \`ls\` para ver qué hay.`);
   } else if (e.code === "EACCES") {
     ctx.glosa("No tienes permiso para eso con tu usuario.");

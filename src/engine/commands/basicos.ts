@@ -11,6 +11,9 @@ export function cd(ctx: Contexto): number {
   const args = ctx.argv.slice(1);
   if (args.length > 1) {
     ctx.err("bash: cd: too many arguments\n");
+    ctx.glosa(
+      `\`cd\` recibe una sola carpeta. Si el nombre va junto, escríbelo sin espacio: ¿\`cd ${args.join("")}\`?`,
+    );
     return 1;
   }
   let destino = args[0] ?? ctx.sesion.usuario.home;
@@ -46,11 +49,18 @@ export function cd(ctx: Contexto): number {
   ctx.sesion.cwd = abs;
   ctx.sesion.env.set("PWD", abs);
   if (imprimir) ctx.out(`${abs}\n`);
-  if (cambio && !ctx.sesion.avisos.has("prompt")) {
+  const home = ctx.sesion.usuario.home;
+  if (args.length === 0 && cambio && !ctx.sesion.avisos.has("cd-solo")) {
+    // En Windows `cd` solo dice dónde estás; aquí te lleva a casa (playtest, F4-16).
+    ctx.sesion.avisos.add("cd-solo");
+    ctx.glosa(
+      `Sin carpeta, \`cd\` te regresa a tu carpeta personal (~, ${home}). Para saber dónde estás: \`pwd\`.`,
+    );
+  } else if (cambio && !ctx.sesion.avisos.has("prompt")) {
     ctx.sesion.avisos.add("prompt");
-    const home = ctx.sesion.usuario.home;
     const corto = abs === home ? "~" : abs.startsWith(`${home}/`) ? `~${abs.slice(home.length)}` : abs;
-    ctx.glosa(`Fíjate en el prompt: ahora dice ${corto}. Ahí siempre ves en qué carpeta estás.`);
+    const tilde = corto.startsWith("~") ? ` (~ es tu carpeta personal, ${home})` : "";
+    ctx.glosa(`Fíjate en el prompt: ahora dice ${corto}${tilde}. Ahí siempre ves en qué carpeta estás.`);
   }
   return 0;
 }

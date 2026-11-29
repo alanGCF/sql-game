@@ -262,6 +262,8 @@ export function man(ctx: Contexto): number {
   const pagina = PAGINAS[tema];
   if (!pagina) {
     ctx.err(`No manual entry for ${tema}\n`);
+    if (PAGINAS[tema.toLowerCase()])
+      ctx.glosa(`Linux distingue mayúsculas: ¿será \`man ${tema.toLowerCase()}\`?`);
     return 16;
   }
   ctx.out(formatearPagina(tema, pagina, ctx.sesion.usuario.home));

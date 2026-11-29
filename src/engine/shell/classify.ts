@@ -9,7 +9,8 @@ export type MotivoPensamiento =
   | "peligroso"
   | "anomalo"
   | "windows"
-  | "historial";
+  | "historial"
+  | "manual";
 
 export type Clasificacion =
   | { tipo: "vacio" }
@@ -68,6 +69,8 @@ export function clasificar(linea: string): Clasificacion {
           return { tipo: "pensamiento", motivo: "historial" };
         const nombre = textoPlano(primera);
         if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(nombre)) return { tipo: "pensamiento", motivo: "avanzado" };
+        if (["help", "manual", "ayuda"].includes(nombre.toLowerCase()))
+          return { tipo: "pensamiento", motivo: "manual" };
         const windows = COMANDOS_WINDOWS[nombre.toLowerCase()];
         if (windows) return { tipo: "pensamiento", motivo: "windows", sugerencia: windows };
         const spec = SUPERFICIE[nombre];
@@ -110,6 +113,7 @@ const FRASES: Record<MotivoPensamiento, readonly string[]> = {
   ],
   anomalo: ["Creo que me dormí sobre el teclado.", "Eso no tiene ni pies ni cabeza. Mejor lo borro."],
   windows: ["Eso es de Windows. Aquí creo que se usa"],
+  manual: ["El manual de un comando se pide con `man`, por ejemplo `man ls`."],
   historial: [
     "Ese atajo del historial no jala aquí. Mejor la flecha para arriba.",
     "Para repetir un comando aquí uso la flecha para arriba.",

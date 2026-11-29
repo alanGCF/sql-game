@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GameClock, Shell } from "../../src/engine";
 import type { Predicado } from "../../src/engine/mision/esquema";
 import {
+  coincideRespuesta,
   type EstadoMision,
   evaluar,
   NoImplementado,
@@ -137,5 +138,17 @@ describe("predicados (validación por resultado)", () => {
 
   it("normaliza acentos, mayúsculas y espacios", () => {
     expect(normalizarRespuesta("  Línea   TRES ")).toBe("linea tres");
+  });
+});
+
+describe("respuestas numéricas flexibles (F4-16)", () => {
+  it("acepta el número con su unidad o escrito con letra, y no otro número", () => {
+    expect(coincideRespuesta("8", "8 paros")).toBe(true);
+    expect(coincideRespuesta("738", "738 piezas")).toBe(true);
+    expect(coincideRespuesta("8", "ocho")).toBe(true);
+    expect(coincideRespuesta("4", "Cuatro")).toBe(true);
+    expect(coincideRespuesta("8", "9 paros")).toBe(false);
+    expect(coincideRespuesta("8", "8 9")).toBe(false);
+    expect(coincideRespuesta("/home/sofia", "/home/sofia")).toBe(true);
   });
 });

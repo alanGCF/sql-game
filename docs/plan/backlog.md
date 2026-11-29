@@ -258,7 +258,7 @@ Salida de la fase: T0–T1 jugables de punta a punta; continuar con el código e
 - **Hacer:** alguien pasa a lo lejos de vez en cuando (con la semilla), con `invalidate` solo mientras camina; nada durante diálogos.
 - **Listo cuando:** captura con la persona caminando y prueba de que la escena quieta no pide cuadros.
 
-### F4-16 · Playtest ronda 1 y release v0.1 · `pendiente` · depende: F4-14, F4-21 *(develop → main al terminar todo F4, indicación del usuario 2026-11-28)*
+### F4-16 · Playtest ronda 1 y release v0.1 · `en-progreso` *(ronda 1 con `playtester-novato` en T0–T1, 2026-11-29: respuestas numéricas con unidad o con letra ("8 paros", "ocho"); glosas para la diagonal inicial que falta, acentos, la extensión que falta y rutas absolutas; `cd` con dos palabras, `cd` solo, `~` en el prompt, `ls-a` y demás opciones pegadas, comandos en español (`historial`), `man LS`; `help`/`manual`/`ayuda` llevan a `man`; la pista 1 de T1-M4 remite a la libreta. Pendiente: playtest con personas, revisión visual y de seguridad, develop → main)* · depende: F4-14, F4-21 *(develop → main al terminar todo F4, indicación del usuario 2026-11-28)*
 - **Hacer:** `playtester-novato` en T0–T1, playtest con personas, correcciones; revisión de seguridad y visual; `develop` → `main` con aprobación del usuario.
 - **Listo cuando:** T0–T1 de punta a punta en producción y continuar con código en otra computadora.
 

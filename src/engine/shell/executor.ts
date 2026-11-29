@@ -96,6 +96,17 @@ export function sugerirComando(nombre: string): string | undefined {
   return mejor;
 }
 
+/** Lo que un novato teclea en español por el comando en inglés (playtest, F4-16). */
+const EN_ESPANOL: Record<string, string> = {
+  historial: "history",
+  limpiar: "clear",
+  listar: "ls",
+  mostrar: "cat",
+  borrar: "rm",
+  copiar: "cp",
+  mover: "mv",
+};
+
 /** Explicación en español para un comando que no existe, según el error típico de un novato. */
 function glosaInexistente(nombre: string, args: string[], sesion: Sesion, vfs: Vfs): string {
   const moderno = OBSOLETOS[nombre];
@@ -103,6 +114,12 @@ function glosaInexistente(nombre: string, args: string[], sesion: Sesion, vfs: V
     return `${nombre} es una herramienta vieja que ya no viene instalada en Linux moderno. Hoy se usa \`${moderno}\`.`;
   const pegado = /^cd([.~/].*)$/.exec(nombre);
   if (pegado) return `Te faltó un espacio: \`cd ${pegado[1]}\`.`;
+  const opcionPegada = /^(ls|cat|cd|man|grep|head|tail|mkdir|rm|cp|mv|wc|sort|cut)(-[A-Za-z0-9]+)$/.exec(
+    nombre,
+  );
+  if (opcionPegada) return `Te faltó un espacio: \`${opcionPegada[1]} ${opcionPegada[2]}\`.`;
+  const enEspanol = EN_ESPANOL[nombre.toLowerCase()];
+  if (enEspanol) return `Los comandos van en inglés. ¿Quisiste decir \`${enEspanol}\`?`;
   try {
     const n = vfs.lookup(normalizar(sesion.cwd, nombre), sesion.usuario);
     return n.type === "dir"

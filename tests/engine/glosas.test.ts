@@ -99,3 +99,43 @@ describe("glosas para errores de novato", () => {
     expect(await glosas("cd tickets")).toEqual([]);
   });
 });
+
+/** Hallazgos del playtest de novato (F4-16). */
+describe("glosas del playtest (F4-16)", () => {
+  it.each([
+    ["cd home/becario", "¿Te faltó la diagonal del principio? `/home/becario`"],
+    ["cat LEEME", "¿será `LEEME.txt`?"],
+    ["cd tíckets", "no llevan acento: ¿será `tickets`?"],
+    ["cd linea 3", "una sola carpeta"],
+    ["ls-a", "Te faltó un espacio: `ls -a`"],
+    ["historial", "¿Quisiste decir `history`?"],
+    ["man LS", "Linux distingue mayúsculas: ¿será `man ls`?"],
+  ])("%s → %s", async (linea, esperado) => {
+    expect(await glosaDe(linea)).toContain(esperado);
+  });
+
+  it.each([
+    ["help ls", "`man`"],
+    ["manual ls", "`man`"],
+    ["ayuda ls", "`man`"],
+  ])("%s → pensamiento con %s", async (linea, esperado) => {
+    expect(await pensamientoDe(linea)).toContain(esperado);
+  });
+
+  it("al llegar a tu carpeta por primera vez, el prompt dice ~ y explica qué es", async () => {
+    const s = shell();
+    await s.ejecutar("cd tickets");
+    const r = await s.ejecutar("cd ~");
+    const g = r.fragmentos
+      .filter((f) => f.tipo === "glosa")
+      .map((f) => f.texto)
+      .join(" ");
+    expect(g).toBe("");
+    const s2 = shell();
+    await s2.ejecutar("cd /");
+    const r2 = await s2.ejecutar("cd");
+    expect(r2.fragmentos.some((f) => f.tipo === "glosa" && f.texto.includes("tu carpeta personal"))).toBe(
+      true,
+    );
+  });
+});
