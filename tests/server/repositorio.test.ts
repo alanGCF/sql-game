@@ -1,6 +1,7 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  codigoDeError,
   hashCodigo,
   type RepositorioPartidas,
   repositorioEnMemoria,
@@ -258,5 +259,14 @@ describe.skipIf(!URL_PG)("Postgres: usuario solo-DML sin las tablas de la encues
       code: "ENCUESTA_PENDIENTE",
     });
     expect(await repo.guardar(h, partida("Tres"), 2)).toEqual({ tipo: "ok", revision: 3 });
+  });
+});
+
+describe("codigoDeError", () => {
+  it("deja pasar solo el código (SQLSTATE, errno o los propios), nunca el mensaje", () => {
+    expect(codigoDeError({ code: "53300", message: "secreto" })).toBe("53300");
+    expect(codigoDeError({ code: "ENCUESTA_PENDIENTE" })).toBe("ENCUESTA_PENDIENTE");
+    expect(codigoDeError({ code: "x; DROP" })).toBe("desconocido");
+    expect(codigoDeError(new Error("sin código"))).toBe("desconocido");
   });
 });

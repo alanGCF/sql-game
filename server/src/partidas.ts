@@ -44,7 +44,7 @@ export const hashCodigo = (codigo: string, pepper: Buffer): Buffer =>
 /** Solo el código de error (SQLSTATE o errno, p. ej. 53300, ECONNREFUSED): nunca mensajes ni direcciones. */
 export function codigoDeError(e: unknown): string {
   const code = (e as { code?: unknown } | null)?.code;
-  return typeof code === "string" && /^[A-Z0-9_]{1,16}$/.test(code) ? code : "desconocido";
+  return typeof code === "string" && /^[A-Z0-9_]{1,24}$/.test(code) ? code : "desconocido";
 }
 
 const DIA_MS = 86_400_000;

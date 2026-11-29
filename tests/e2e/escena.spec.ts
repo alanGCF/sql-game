@@ -302,7 +302,7 @@ test("menú (gafete): Créditos trae el aviso de privacidad completo y cabe en p
   await page.waitForFunction(() => window.__planta7?.ready === true);
   const menu = page.getByTestId("menu");
   await menu.getByRole("button", { name: "Créditos" }).click();
-  for (const t of ["60 días", "14 días", "¿has usado Linux antes?", "Sin cookies"])
+  for (const t of ["60 días", "tus notas", "Railway", "¿has usado Linux antes?", "Sin cookies"])
     await expect(menu).toContainText(t);
   const caja = await menu.getByRole("button", { name: "Regresar" }).boundingBox();
   const vp = page.viewportSize();

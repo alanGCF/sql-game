@@ -304,10 +304,11 @@ export function Menu() {
                 nombre o apodo que escribas.
               </p>
               <p>
-                Tu partida (ese nombre y tu avance) se guarda en el servidor con tu número de empleado y se
-                borra tras 60 días sin jugar. El servidor anota la IP y la ruta de cada visita, sin lo que
-                envías, y lo borra a los 14 días. Tu respuesta a “¿has usado Linux antes?” se cuenta sin datos
-                tuyos, una vez por partida. Sin cookies ni analítica de terceros.
+                Tu partida (tu nombre, tu avance, tus notas y lo que tecleas) se guarda en el servidor con tu
+                número de empleado y se borra tras 60 días sin jugar. El servidor anota la IP y la ruta de
+                cada visita, sin lo que envías; esos registros los guarda el hosting (Railway) lo que marque
+                su plan. Tu respuesta a “¿has usado Linux antes?” queda en tu partida y se suma a un total sin
+                datos tuyos. Sin cookies ni analítica de terceros.
               </p>
               <p>
                 Fuentes: Atkinson Hyperlegible (Braille Institute of America), JetBrains Mono (JetBrains) y
