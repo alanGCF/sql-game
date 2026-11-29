@@ -64,7 +64,7 @@ El tráfico de salida (descargas del juego) también cuenta. El límite por IP f
 
 ## Usuario de base con permisos mínimos (F4-11, antes de anunciar el sitio)
 
-La app puede funcionar con el usuario dueño que da Railway, pero lo recomendado es que use uno que solo pueda leer y escribir la tabla `partidas`. La tabla se crea con la **primera petición** a la API (no con el despliegue): después de crear la primera partida (o de una primera llamada a la API), en la consola de datos del servicio PostgreSQL:
+Estado (2026-11-29): producción usa el usuario dueño que da Railway; las tablas `partidas`, `encuesta_partidas` y `encuesta_totales` ya existen. La app puede funcionar así, pero lo recomendado es que use uno que solo pueda leer y escribir la tabla `partidas`. La tabla se crea con la **primera petición** a la API (no con el despliegue): después de crear la primera partida (o de una primera llamada a la API), en la consola de datos del servicio PostgreSQL:
 
 ```sql
 CREATE ROLE rastro_app LOGIN PASSWORD '<contraseña generada con openssl rand -hex 24>';
