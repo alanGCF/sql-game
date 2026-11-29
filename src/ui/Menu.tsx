@@ -304,6 +304,12 @@ export function Menu() {
                 nombre o apodo que escribas.
               </p>
               <p>
+                Tu partida (ese nombre y tu avance) se guarda en el servidor con tu número de empleado y se
+                borra tras 60 días sin jugar. El servidor anota la IP y la ruta de cada visita, sin lo que
+                envías, y lo borra a los 14 días. Tu respuesta a “¿has usado Linux antes?” se cuenta sin datos
+                tuyos, una vez por partida. Sin cookies ni analítica de terceros.
+              </p>
+              <p>
                 Fuentes: Atkinson Hyperlegible (Braille Institute of America), JetBrains Mono (JetBrains) y
                 Patrick Hand (Patrick Wagesreiter), con licencia SIL Open Font License 1.1.
               </p>

@@ -297,6 +297,18 @@ test("T1 completo se juega en el navegador: terminal + Tickets hasta terminar el
   expect((await page.evaluate(() => window.__planta7?.partida?.()))?.eventos).toContain("turno_completado");
 });
 
+test("menú (gafete): Créditos trae el aviso de privacidad completo y cabe en pantalla", async ({ page }) => {
+  await page.goto("/?test=1&menu=1");
+  await page.waitForFunction(() => window.__planta7?.ready === true);
+  const menu = page.getByTestId("menu");
+  await menu.getByRole("button", { name: "Créditos" }).click();
+  for (const t of ["60 días", "14 días", "¿has usado Linux antes?", "Sin cookies"])
+    await expect(menu).toContainText(t);
+  const caja = await menu.getByRole("button", { name: "Regresar" }).boundingBox();
+  const vp = page.viewportSize();
+  expect(caja && vp && caja.y + caja.height <= vp.height).toBe(true);
+});
+
 test("menú (gafete): primer día pide el nombre tecleado y empieza el turno", async ({ page }) => {
   await page.goto("/?test=1&menu=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);

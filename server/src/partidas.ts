@@ -94,6 +94,8 @@ export function repositorioEnMemoria(ahora: () => number = Date.now): Repositori
           filas.delete(k);
           n++;
         }
+      // Como en Postgres: quién contestó la encuesta se olvida con su partida; los totales se quedan.
+      for (const c of contestadas) if (!filas.has(c.slice(0, c.indexOf("|")))) contestadas.delete(c);
       return n;
     },
     async tamanoBytes() {
@@ -242,10 +244,15 @@ export function repositorioPostgres(
       // intenta (también si un día anterior falló) y su error no tapa lo que sí se borró.
       try {
         await listaEncuesta();
-        await pool.query(
-          `DELETE FROM encuesta_partidas e
-           WHERE NOT EXISTS (SELECT 1 FROM partidas p WHERE p.codigo_hash = e.codigo_hash)`,
-        );
+        for (let i = 0; i < 1000; i++) {
+          const r = await pool.query(
+            `DELETE FROM encuesta_partidas WHERE (codigo_hash, pregunta) IN (
+               SELECT e.codigo_hash, e.pregunta FROM encuesta_partidas e
+               WHERE NOT EXISTS (SELECT 1 FROM partidas p WHERE p.codigo_hash = e.codigo_hash) LIMIT $1)`,
+            [LOTE_RETENCION],
+          );
+          if ((r.rowCount ?? 0) < LOTE_RETENCION) break;
+        }
       } catch (e) {
         alFallar(codigoDeError(e), "encuesta");
       }

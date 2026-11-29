@@ -62,5 +62,5 @@ El juego será público. Se asume que lo van a probar personas con conocimientos
 
 - No se piden correos ni cuentas. El nombre del jugador es libre (se sugiere un apodo).
 - No hay analítica de terceros ni cookies. Logs del servidor sin cuerpos de petición, retenidos 14 días.
-- Encuesta del T0 (F4-21): la respuesta a "¿has usado Linux antes?" se cuenta de forma anónima, una vez por partida (solo el HMAC del código y la pregunta, sin respuesta, IP ni fecha; los totales no llevan fecha). Mencionarlo en el aviso de Créditos.
-- Aviso de privacidad breve en Créditos.
+- Encuesta del T0 (F4-21): la respuesta a "¿has usado Linux antes?" se cuenta de forma anónima, una vez por partida (solo el HMAC del código y la pregunta, sin respuesta, IP ni fecha; los totales no llevan fecha).
+- Aviso de privacidad breve en Créditos (`src/ui/Menu.tsx`): qué se guarda de la partida y la retención de 60 días, los logs con IP y ruta por 14 días, la encuesta anónima y que no hay cookies ni analítica.

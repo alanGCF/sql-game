@@ -88,6 +88,19 @@ function contrato(nombre: string, preparar: () => Promise<Banco>, terminar: () =
       expect(await b.repo.leer(reciente)).not.toBeNull();
     });
 
+    it("al borrar una partida vieja se olvida que contestó la encuesta, pero el total se queda", async () => {
+      const vieja = hashCodigo(generarCodigo(), PEPPER);
+      await b.repo.crear(vieja, partida());
+      expect(await b.repo.contarEncuesta(vieja, "linux_antes", "linux_nunca")).toBe(true);
+      const total = (await b.repo.totalesEncuesta()).linux_antes?.linux_nunca ?? 0;
+      await b.envejecer(vieja, 61);
+      await b.repo.borrarInactivas(60);
+      expect((await b.repo.totalesEncuesta()).linux_antes?.linux_nunca).toBe(total);
+      // Su registro ya no está: el mismo código, si volviera a existir, contaría otra vez.
+      await b.repo.crear(vieja, partida());
+      expect(await b.repo.contarEncuesta(vieja, "linux_antes", "linux_nunca")).toBe(true);
+    });
+
     it("informa cuánto espacio ocupan las partidas", async () => {
       const h = hashCodigo(generarCodigo(), PEPPER);
       await b.repo.crear(h, partida());
