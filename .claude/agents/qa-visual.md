@@ -10,7 +10,7 @@ Entorno: Chromium y Playwright están preinstalados en el sandbox; `require('pla
 
 ## Procedimiento
 
-1. Levanta el build (`npm run build && npm start` o el `webServer` de Playwright) y abre con `?test=1&semilla=1`.
+1. Levanta el build (`npm run build && npm start` o el `webServer` de Playwright) y abre con `?test=1&semilla=1&nitido=1` (resolución completa del lienzo 3D).
 2. Corre `npm run e2e -- --trace off`. Reporta fallos con su salida.
 3. Complementa con un script ad hoc en el scratchpad cuando falte cobertura.
 

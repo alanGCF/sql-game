@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { iluminacion } from "../game/hora";
 import { usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
-import { setTestHook } from "../test-hooks";
+import { isTestMode, lienzoReducido, setTestHook } from "../test-hooks";
 import { CamaraSentada, ProyectorMonitor } from "./CamaraSentada";
 import { Cubiculo, ESCRITORIO_Y, VENTANA } from "./Cubiculo";
 import { ESTILO } from "./estilos";
@@ -73,7 +73,7 @@ export function Escena() {
     <Canvas
       // Escena casi quieta: se dibuja solo cuando algo cambia (cursor, vista, hora, texturas), no a 60 fps.
       frameloop="demand"
-      dpr={[1, 1.5]}
+      dpr={lienzoReducido ? Math.min(1, 1280 / window.innerWidth) : [1, 1.5]}
       shadows="soft"
       camera={{ position: [0, 1.18, 0.45], fov: 55, near: 0.02, far: 40 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -81,6 +81,17 @@ export function Escena() {
         if (useEscena.getState().vista !== "general") setVista("general");
       }}
       onCreated={({ gl }) => {
+        // En pruebas (WebGL por software) cada cuadro espera a que la GPU lo termine: sin esto la página encola
+        // cuadros más rápido de lo que SwiftShader los dibuja y la cola pasa a la prueba siguiente.
+        if (isTestMode) {
+          const dibujar = gl.render.bind(gl);
+          const contexto = gl.getContext();
+          const pixel = new Uint8Array(4);
+          gl.render = (escena, camara) => {
+            dibujar(escena, camara);
+            contexto.readPixels(0, 0, 1, 1, contexto.RGBA, contexto.UNSIGNED_BYTE, pixel);
+          };
+        }
         setTestHook("webgl", gl.capabilities.isWebGL2);
         setTestHook("info", () => ({ calls: gl.info.render.calls, triangles: gl.info.render.triangles }));
         setTestHook("cuadros", () => gl.info.render.frame);

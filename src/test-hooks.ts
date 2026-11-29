@@ -68,6 +68,13 @@ declare global {
 export const isTestMode = new URLSearchParams(window.location.search).has("test");
 /** En pruebas las animaciones van apagadas; `&animar=1` las prende para revisarlas (F4-07). */
 export const animarEnPruebas = isTestMode && new URLSearchParams(window.location.search).has("animar");
+/**
+ * En pruebas el lienzo 3D dibuja a lo más 1280 px de ancho: con WebGL por software (SwiftShader) cada cuadro
+ * a 1920×1080 cuesta ~0.5 s y la página los encola sin esperar; al cerrarla, el navegador tarda en drenarlos
+ * y la prueba siguiente no alcanza a abrir. La interfaz sigue a 1920×1080. `&nitido=1` lo quita para revisar
+ * capturas a resolución completa (revision-visual).
+ */
+export const lienzoReducido = isTestMode && !new URLSearchParams(window.location.search).has("nitido");
 
 export function setTestHook<K extends keyof TestHooks>(key: K, value: TestHooks[K]): void {
   if (!isTestMode) return;
