@@ -46,8 +46,9 @@ test("oficina viva (F4-15): alguien cruza a lo lejos, pide cuadros solo mientras
   const f0 = await quieta(page);
   await page.evaluate(() => window.__planta7?.paseo?.(0, 1));
   await expect.poll(() => paseando(page)).toBe(true);
-  await page.waitForTimeout(1500);
-  expect(await cuadros(page)).toBeGreaterThan(f0 + 5);
+  // Mientras camina se siguen pidiendo cuadros (cuántos por segundo depende de la máquina: en pruebas cada
+  // cuadro espera a la GPU por software).
+  await expect.poll(() => cuadros(page), { timeout: 7_000 }).toBeGreaterThan(f0 + 5);
   // Tarda unos 8 s en cruzar y se va.
   await expect.poll(() => paseando(page), { timeout: 15_000 }).toBe(false);
   const f1 = await quieta(page);

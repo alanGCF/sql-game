@@ -150,9 +150,21 @@ test("Turno 0 (F4-14): bienvenida, pendientes del escritorio, Don Chuy, cierre y
   await cerrarDialogos(page);
   const salida = page.getByRole("button", { name: "Checar salida" });
   await expect(salida).toBeVisible();
+  // La fecha dura 2.8 s: con la página ocupada (CI) puede irse antes de que la prueba la mire, así que se
+  // anotan las que aparecen.
+  await page.evaluate(() => {
+    const vistas: string[] = [];
+    (window as unknown as { fechasVistas: string[] }).fechasVistas = vistas;
+    new MutationObserver(() => {
+      const t = document.querySelector('[data-testid="pantalla-fecha"]')?.textContent;
+      if (t && vistas.at(-1) !== t) vistas.push(t);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
   await salida.click();
-  await expect(fecha).toHaveText("Miércoles 28 de octubre");
-  await fecha.click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { fechasVistas: string[] }).fechasVistas))
+    .toContain("Miércoles 28 de octubre");
+  await expect(fecha).toBeHidden({ timeout: 10_000 });
   await expect(dialogo).toContainText("¡Ya llegaste!");
   await expect.poll(async () => (await hook(page, () => window.__planta7?.partida?.()))?.turno).toBe(1);
   await cerrarDialogos(page);
