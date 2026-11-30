@@ -10,6 +10,7 @@
 8. [Seguridad](plan/08-seguridad.md) — amenazas, controles, proceso antes de producción.
 9. [Backlog](plan/backlog.md) — tareas ejecutables.
 10. [Decisiones de funcionalidad y estética](plan/decisiones-abiertas.md) — lo que decide el usuario.
+10b. [Pendientes y deuda técnica](plan/pendientes.md) — lo que falta y no se puede olvidar: acciones del usuario, siguiente trabajo, deuda. **Léelo al retomar.**
 11. [ADR](decisiones/adr.md) — decisiones técnicas.
 12. [Dirección de arte](diseno/direccion-arte.md) y [assets y licencias](diseno/assets.md).
 13. [Glosario](glosario.md) · [Skills](skills.md).

@@ -98,6 +98,7 @@ Si un script imprime "no implementado: <tarea>", esa parte aún no existe; dilo,
 - `docs/plan/08-seguridad.md` — modelo de amenazas, controles, revisión antes de producción.
 - `docs/plan/backlog.md` — tareas con Hacer / Listo cuando / Verificar.
 - `docs/plan/decisiones-abiertas.md` — decisiones de funcionalidad/estética pendientes del usuario.
+- `docs/plan/pendientes.md` — pendientes del usuario, siguiente trabajo y deuda técnica. Leerlo al retomar y mantenerlo al cerrar cada pendiente.
 - `docs/decisiones/adr.md` — decisiones técnicas tomadas.
 - `docs/diseno/direccion-arte.md` — escena, objetos, estilo, referencias, audio.
 - `docs/diseno/assets.md` — inventario y licencias de assets.
