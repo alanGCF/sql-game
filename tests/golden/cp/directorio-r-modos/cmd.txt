@@ -1,0 +1,1 @@
+cp -r .r respaldo_r; ls -ld respaldo_r/.llaves | cut -d' ' -f1; ls -a respaldo_r/.llaves

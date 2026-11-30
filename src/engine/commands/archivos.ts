@@ -200,9 +200,16 @@ function copiarNodo(ctx: Contexto, nodo: VNode, origenVisible: string, destino: 
     ctx.vfs.lookup(destino).mode = nodo.mode & 0o755;
     return true;
   }
-  if (!ctx.vfs.exists(destino)) ctx.vfs.mkdir(destino, u, ahora);
+  const nueva = !ctx.vfs.exists(destino);
+  if (nueva) ctx.vfs.mkdir(destino, u, ahora);
+  // Como GNU cp sin -p: la carpeta nueva queda con el modo de la original menos la umask (022), puesto al
+  // final para poder copiar adentro aunque la original no tenga escritura.
+  const modoFinal = () => {
+    if (nueva) ctx.vfs.lookup(destino).mode = nodo.mode & 0o755;
+  };
   if (!puedeLeer(nodo, u) || !puedeEjecutar(nodo, u)) {
     ctx.err(`cp: cannot access '${origenVisible}': Permission denied\n`);
+    modoFinal();
     return false;
   }
   let ok = true;
@@ -211,6 +218,7 @@ function copiarNodo(ctx: Contexto, nodo: VNode, origenVisible: string, destino: 
       copiarNodo(ctx, hijo, `${origenVisible}/${nombre}`, `${destino === "/" ? "" : destino}/${nombre}`) &&
       ok;
   }
+  modoFinal();
   return ok;
 }
 
