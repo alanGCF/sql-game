@@ -48,4 +48,11 @@ Las decisiones de **código** las toma el agente (quedan en `docs/decisiones/adr
 
 ## Abiertas
 
-Ninguna por ahora. Las nuevas se agregan aquí con opciones, recomendación y qué bloquean.
+Las nuevas se agregan aquí con opciones, recomendación y qué bloquean. Detalle de D-31 a D-34 en [`turnos/turno-02.md`](turnos/turno-02.md) §Decisiones para ti.
+
+| ID | Pregunta | Recomendación | Bloquea |
+|---|---|---|---|
+| D-31 | ¿Cómo se enseña `less` y cómo se ve `man`? A: visor paginado en el monitor para ambos · B: `less` sin visor · C: `less` hasta el T3 | A | T2-M2 |
+| D-32 | ¿El T2 lleva favor propio? A: T2-F2 "La ronda de la caseta" (Vigilancia, `tail` + `ls -l`) · B: solo el T2-F1 del currículo (llega al inicio del T3) | A | Favores del T2 |
+| D-33 | ¿Qué ve quien termina el último turno publicado? A: "Checar salida" → "Continuará…" · B: nada, como hoy | A | Releases con turnos a medias |
+| D-34 | ¿Quién trae la primera misión del T2? A: Eduardo en persona · B: llamada | A | T2-M1 |
