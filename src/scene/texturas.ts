@@ -41,7 +41,6 @@ const MESES = [
  * Calendario de pared del 26 de octubre al 16 de noviembre de 2026 (el periodo del juego). `hoy` va
  * encerrado y el título es su mes; el sábado 7 es el tiempo extra.
  */
-// shortcut: las estrellas por turno terminado llegan con la partida guardada (F4); hoy no se dibujan.
 /** Lo que se anota en un día trabajado (F4-08): estrellas del turno terminado y favores hechos. */
 export interface MarcaDia {
   estrellas: number | null;

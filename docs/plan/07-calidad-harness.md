@@ -52,6 +52,8 @@ Corre en cada build, en CI y en el hook al editar YAML. Severidad **error** (rom
 | C18 | Ningún texto contiene un valor que debería ser `{{variable}}` (detecta valores de ejemplo pegados a mano) | error |
 | C19 | **Llamadas** (`content/llamadas/`): un archivo por contacto con extensión, nombrado como su id; el contacto tiene paciencia; hay al menos una conversación general (sin `turnos` ni `requiere`); ids únicos; `requiere` pide una bandera que existe (efecto `flag` de una misión, `flag` de una opción o `llamo_<contacto>`); sin `{{variables}}` | error |
 
+Cada misión se revisa con el mundo como llega en el juego: el mundo base más los parches de las misiones y favores que llegan antes (`llegadaDe`, ADR-022), sin lo que haga el jugador. Lo que depende de acciones del jugador en turnos anteriores (p. ej. el respaldo de `.r/` del T2 en el T3) lo cubre la **partida completa** (`tests/content/partida-completa.test.ts`): todos los turnos con contenido, en el orden del calendario, con la solución de cada misión y cada favor sobre un solo mundo, guardando y cargando tras cada misión y checando salida entre turnos, con 25 semillas.
+
 ## 3. Pruebas del motor
 
 - **Unitarias (Vitest):** lexer, parser, clasificador de entrada, expansión, VFS, permisos, red, variables/RNG, predicados, guardado y migraciones.

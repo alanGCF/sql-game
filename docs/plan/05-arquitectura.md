@@ -206,13 +206,13 @@ Origen = IPv4, o el /64 de una IPv6 (para crear, el /56). Topes globales: 500 pa
 
 ## Persistencia y versionado
 
-- Partida con `formato: 1` (`shared/partida.ts`): semilla, nombre, versión del contenido, turno, misiones y favores terminados con estrellas, banderas, XP, notas, **reloj de juego**, **mundo** (diferencias del VFS contra el mundo base con la semilla) y el avance de la misión en curso. Migraciones con despacho estático (un `case` por formato).
+- Partida con `formato: 1` (`shared/partida.ts`): semilla, nombre, versión del contenido, turno, misiones y favores terminados con estrellas, banderas, XP, notas, **reloj de juego**, **mundo** (diferencias del VFS contra el **mundo de referencia**: el mundo base con la semilla más los parches de las misiones ya iniciadas, a una hora fija por misión; ADR-022) y el avance de la misión en curso. Misiones y favores terminados, banderas de la historia y el mundo pasan de un turno al siguiente. Migraciones con despacho estático (un `case` por formato).
 - `content_version` (hash del build de contenido). Si cambió una misión en curso, se reinicia esa misión y se conserva lo demás.
 
 ## Carga
 
 - Inicial: app + escena del cubículo + contenido de T0–T1.
-- Diferido: `sql.js` (al llegar a T4), contenido de turnos posteriores por chunk, audio no esencial.
+- Diferido: `sql.js` (al llegar a T4), contenido de turnos posteriores por chunk (desde el T2, ADR-023), audio no esencial.
 - Assets 3D comprimidos (glTF con meshopt o Draco; texturas KTX2/WebP).
 
 ## Presupuestos (verificados en CI con `npm run size` y en las pruebas de rendimiento)

@@ -26,3 +26,22 @@ export function inicioTurno(turno: number | "TE"): string {
   if (!fecha) throw new Error(`turno fuera del calendario: ${turno}`);
   return `${fecha}T15:30:00Z`;
 }
+
+/** Los turnos en el orden del calendario: el tiempo extra (sábado 7) va entre el T8 y el T9. */
+export const ORDEN_DE_TURNOS: readonly (number | "TE")[] = [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  "TE",
+  9,
+  10,
+  11,
+  12,
+  13,
+];

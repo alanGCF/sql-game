@@ -94,8 +94,23 @@ export function selloDeTurno(turno: TurnoCompilado["turno"]): string | null {
   return turno === 0 ? "Bienvenida" : null;
 }
 
-/** Días ya trabajados antes del turno en curso que muestran sello (por ahora, la bienvenida del T0). */
-export function diasConSello(turnoActual: TurnoCompilado["turno"]): { fecha: string; sello: string }[] {
-  if (typeof turnoActual !== "number" || turnoActual < 1) return [];
-  return [{ fecha: inicioTurno(0).slice(0, 10), sello: "Bienvenida" }];
+/** Un día trabajado en el calendario: su resumen y, si no se califica, su sello. */
+export interface DiaTrabajado extends ResumenDia {
+  sello: string | null;
+}
+
+/**
+ * Los días trabajados, del primero al de hoy (el último de `turnos` es el turno en curso): los anteriores ya
+ * terminaron; hoy, según `hoyTerminado`.
+ */
+export function diasTrabajados(
+  turnos: readonly TurnoCompilado[],
+  completadas: Readonly<Record<string, Estrellas>>,
+  hoyTerminado: boolean,
+  apuntes: readonly ApunteLibreta[],
+): DiaTrabajado[] {
+  return turnos.map((t, i) => ({
+    ...resumenDelDia(t, completadas, i < turnos.length - 1 || hoyTerminado, apuntes),
+    sello: selloDeTurno(t.turno),
+  }));
 }

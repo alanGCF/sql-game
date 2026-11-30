@@ -2,7 +2,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { ORDEN_DE_TURNOS } from "../../src/engine/calendario";
 import { flagsDeLlamadas, type GuionLlamadas, GuionLlamadasEsquema } from "../../src/engine/llamadas";
+import { compilarContenido, llaveTurno, type TurnoCompilado } from "../../src/engine/mision/compilar";
 import { CurriculoEsquema, PersonajesEsquema } from "../../src/engine/mision/curriculo";
 import { type Mision, validarMision } from "../../src/engine/mision/esquema";
 import { type MundoBase, MundoEsquema } from "../../src/engine/mundo-esquema";
@@ -97,4 +99,17 @@ export function buscarMision(id: string): Mision {
     return v.mision;
   }
   throw new Error(`no existe la misión ${id}`);
+}
+
+/**
+ * Todo content/misiones/ compilado, en el orden del calendario (el harness y play empiezan cada misión con
+ * lo que llega antes en el juego). Lo que no compila se omite: eso lo reporta la revisión de cada archivo.
+ */
+export function cargarTurnos(dir = "content/misiones"): TurnoCompilado[] {
+  const archivos = archivosYaml(dir).flatMap((ruta) => {
+    const y = leerYaml(ruta);
+    return y.ok ? [{ ruta, datos: y.datos }] : [];
+  });
+  const { turnos } = compilarContenido(archivos);
+  return ORDEN_DE_TURNOS.flatMap((t) => turnos.get(llaveTurno(t)) ?? []);
 }

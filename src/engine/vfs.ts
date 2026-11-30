@@ -239,13 +239,22 @@ export function vfsDesde(entradas: readonly Entrada[], mtimeBase: number): Vfs {
   return vfs;
 }
 
-/** Agrega o reemplaza entradas declarativas en un VFS existente (mundos base y parches de misión). */
-export function agregarEntradas(vfs: Vfs, entradas: readonly Entrada[], mtimeBase: number): void {
+/**
+ * Agrega o reemplaza entradas declarativas en un VFS existente (mundos base y parches de misión).
+ * `forzar`: un archivo que estorba donde va una carpeta se reemplaza por ella (parches sobre un mundo que el
+ * jugador ya cambió); sin `forzar` es un error del contenido.
+ */
+export function agregarEntradas(
+  vfs: Vfs,
+  entradas: readonly Entrada[],
+  mtimeBase: number,
+  opciones: { forzar?: boolean } = {},
+): void {
   const asegurarDir = (abs: string, e?: Entrada): DirNode => {
     let nodo = vfs.root;
     for (const parte of abs.split("/").filter(Boolean)) {
       let hijo = nodo.children.get(parte);
-      if (!hijo) {
+      if (!hijo || (hijo.type !== "dir" && opciones.forzar)) {
         hijo = {
           type: "dir",
           mode: 0o755,

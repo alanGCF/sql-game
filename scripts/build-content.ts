@@ -2,6 +2,7 @@
 // Un JSON por turno (turno-01.json … turno-te.json) que el cliente carga bajo demanda, y comun.json
 // (personajes, mundo base y guiones de llamadas).
 // La revisión pedagógica con semillas es aparte: npm run validate:content.
+import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { revisarLlamadas } from "../src/engine/llamadas";
@@ -73,8 +74,14 @@ if (errores.length || !personajes || !mundo || !llamadas || !libreta) {
 
 rmSync(SALIDA, { recursive: true, force: true });
 mkdirSync(SALIDA, { recursive: true });
-writeFileSync(join(SALIDA, "comun.json"), JSON.stringify({ personajes, mundo, llamadas, libreta }));
-for (const [llave, turno] of turnos)
-  writeFileSync(join(SALIDA, `turno-${llave}.json`), JSON.stringify(turno));
+const deTurnos = [...turnos].sort(([a], [b]) => a.localeCompare(b)).map(([k, t]) => [k, JSON.stringify(t)]);
+// Huella de todo el contenido: se guarda en la partida para saber con qué versión se jugó. Va en comun.json
+// porque el cliente no tiene todos los turnos a la mano (se cargan bajo demanda).
+const version = createHash("sha256")
+  .update(JSON.stringify([deTurnos, mundo, personajes, llamadas]))
+  .digest("hex")
+  .slice(0, 12);
+writeFileSync(join(SALIDA, "comun.json"), JSON.stringify({ version, personajes, mundo, llamadas, libreta }));
+for (const [llave, json] of deTurnos) writeFileSync(join(SALIDA, `turno-${llave}.json`), json as string);
 const n = [...turnos.values()].reduce((s, t) => s + t.misiones.length + t.favores.length, 0);
 console.log(`build-content: ${turnos.size} turno(s), ${n} misión(es) y favor(es) → ${SALIDA}/`);

@@ -13,10 +13,11 @@ import { parseArgs } from "node:util";
 import { type Fragmento, GameClock, Shell } from "../src/engine";
 import { inicioTurno } from "../src/engine/calendario";
 import { type GuardadoMision, MisionEnCurso } from "../src/engine/mision/runtime";
+import { llegadaDe } from "../src/engine/mision/secuencia";
 import { crearShellBase } from "../src/engine/mundo-base";
 import { usuarioDe } from "../src/engine/usuario";
 import { type Entrada, vfsDesde } from "../src/engine/vfs";
-import { buscarMision, cargarMundo } from "./lib/contenido";
+import { buscarMision, cargarMundo, cargarTurnos } from "./lib/contenido";
 import { correrSolucion, presentar, procesar, sinAnsi } from "./lib/jugar";
 
 const { values } = parseArgs({
@@ -54,12 +55,15 @@ async function jugarMision(id: string): Promise<number> {
       semilla = s.semilla;
     }
   }
+  // La misión empieza con lo que llega antes en el juego (parches de misiones anteriores), sin lo que haya
+  // hecho el jugador.
   const mc = MisionEnCurso.sobreMundo(
     buscarMision(id),
     cargarMundo(),
     semilla,
     new Set(previa?.flags),
     jugador,
+    llegadaDe(cargarTurnos(), id),
   );
   if (previa) mc.cargar(previa.guardado);
   const guardar = () => {

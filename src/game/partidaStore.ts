@@ -10,8 +10,11 @@ import { fechaLarga } from "./calendario";
 import {
   contenidoComun,
   contenidoDeTurno,
+  existeTurno,
+  prepararTurnos,
   siguienteTurno,
   turnoInicial,
+  turnosAntesDe,
   versionContenido,
 } from "./contenido";
 import { conTimbre, type Dialogo, dialogoDe, dialogosDe } from "./dialogos";
@@ -205,25 +208,53 @@ function desdeJornada(j: Jornada) {
 }
 
 /**
- * Turno con el que empieza una partida nueva: la bienvenida (T0, F4-14). En pruebas, el T1 salvo `&turno=0`
- * (las e2e de T1 no repiten la bienvenida).
+ * Turno con el que empieza una partida nueva: la bienvenida (T0, F4-14). En pruebas, el T1 (las e2e de T1 no
+ * repiten la bienvenida) o el de `&turno=N` si existe su contenido.
  */
-const TURNO_DE_INICIO =
-  isTestMode && new URLSearchParams(window.location.search).get("turno") !== "0" ? 1 : 0;
+const TURNO_DE_INICIO = ((): number => {
+  if (!isTestMode) return 0;
+  const n = Number(new URLSearchParams(window.location.search).get("turno") ?? 1);
+  return Number.isInteger(n) && existeTurno(n) ? n : 1;
+})();
+// Mientras llega el chunk de un turno de prueba (&turno=2 en adelante), la escena del menú arranca en el T1.
 const turnoDeInicio = () => contenidoDeTurno(TURNO_DE_INICIO) ?? turnoInicial();
+
+/** Jornada nueva en el turno de inicio, con los turnos anteriores ya en el mundo (pruebas desde el T2 en adelante). */
+function jornadaNueva(semilla: number, jugador?: string): Jornada {
+  const turno = turnoDeInicio();
+  return Jornada.iniciar(turno, mundo, semilla, {
+    anteriores: turnosAntesDe(turno.turno),
+    ...(jugador ? { jugador } : {}),
+  });
+}
 
 /** Jornada de una partida: nueva → primer turno; a medias → se restaura sin repetir diálogos. */
 function jornadaDe(p: Partida): Jornada {
   // Tu cuenta en el servidor lleva tu nombre (F4-17).
   const jugador = usuarioDe(p.nombre);
-  if (esPartidaNueva(p)) return Jornada.iniciar(turnoDeInicio(), mundo, p.semilla, new Set(), jugador);
+  if (esPartidaNueva(p)) return jornadaNueva(p.semilla, jugador);
   const turno = contenidoDeTurno(p.turno) ?? turnoInicial();
+  const anteriores = turnosAntesDe(turno.turno);
+  const estado = estadoDe(p);
   try {
-    return Jornada.restaurar(turno, mundo, p.semilla, estadoDe(p), jugador);
+    return Jornada.restaurar(turno, mundo, p.semilla, estado, { anteriores, jugador });
   } catch {
-    // shortcut: si el contenido cambió y la misión guardada ya no existe, el turno empieza de nuevo con la
-    // misma semilla (05-arquitectura.md §Persistencia pide reiniciar solo esa misión; llega con T2).
-    return Jornada.iniciar(turno, mundo, p.semilla, new Set(p.flags), jugador);
+    // shortcut: si el contenido cambió y la misión guardada ya no existe, el turno empieza de nuevo con tu
+    // mundo, lo terminado en turnos anteriores y tus favores (05-arquitectura.md §Persistencia pide reiniciar
+    // solo esa misión). Si ni tu mundo cabe en el contenido nuevo, el turno empieza con el mundo de la historia.
+    const delTurno = new Set(turno.misiones.map((m) => m.id));
+    const o = {
+      anteriores,
+      jugador,
+      flags: estado.flags,
+      favores: estado.favores,
+      completadas: Object.fromEntries(Object.entries(estado.completadas).filter(([id]) => !delTurno.has(id))),
+    };
+    try {
+      return Jornada.iniciar(turno, mundo, p.semilla, { ...o, mundo: estado.mundo });
+    } catch {
+      return Jornada.iniciar(turno, mundo, p.semilla, o);
+    }
   }
 }
 
@@ -235,7 +266,7 @@ function estadoGuardado(): EstadoGuardado {
 }
 
 // La escena detrás del menú usa una jornada sin guardar; en ?test=1 la semilla es fija.
-const inicial = Jornada.iniciar(turnoDeInicio(), mundo, isTestMode ? 1 : semillaAleatoria());
+const inicial = jornadaNueva(isTestMode ? 1 : semillaAleatoria());
 let guardadoProgramado: ReturnType<typeof setTimeout> | null = null;
 
 export const usePartida = create<EstadoPartida>()((set, get) => {
@@ -271,7 +302,9 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
     }, 400);
   };
 
-  const cargar = (p: Partida, codigo: string | null) => {
+  /** Pone la partida en juego; antes carga el contenido de sus turnos (falla si no llega, sin conexión). */
+  const cargar = async (p: Partida, codigo: string | null) => {
+    await prepararTurnos(esPartidaNueva(p) ? TURNO_DE_INICIO : p.turno);
     set({
       ...desdeJornada(jornadaDe(p)),
       nombre: p.nombre,
@@ -473,10 +506,11 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
       set({ dialogos: get().dialogos.filter((d) => !d.saliente) });
     },
     checarSalida() {
-      const { jornada, nombre, semilla } = get();
+      const { jornada } = get();
       const siguiente = siguienteTurno(jornada.turno.turno);
       if (!jornada.turnoCompletado() || !siguiente) return;
-      const j = Jornada.iniciar(siguiente, mundo, semilla, new Set(jornada.flags), usuarioDe(nombre));
+      // Llegas con tu mundo, lo que terminaste y los favores pendientes; las banderas de la interfaz no.
+      const j = jornada.checarSalida(siguiente);
       set({ ...desdeJornada(j), postits: [] });
       useEscena.getState().setVista("general");
       useEscena.getState().mostrarFecha(fechaLarga(siguiente.turno));
@@ -519,7 +553,7 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
     async empezar(nombre) {
       const limpio = nombre.trim().slice(0, 40);
       const r = await guardian.empezar(limpio, versionContenido(), semillaAleatoria);
-      cargar(r.partida, r.codigo);
+      await cargar(r.partida, r.codigo);
       // En el T0 Eduardo te da el número en la bienvenida (F4-14); si se empieza en otro turno (pruebas),
       // la tarjeta de Recursos Humanos sale aquí.
       if (r.codigo && get().jornada.turno.turno !== 0)
@@ -532,14 +566,18 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
     async checarEntrada(codigo) {
       const r = await guardian.checarEntrada(codigo);
       if (!r.ok) return r;
-      cargar(r.partida, r.codigo);
+      try {
+        await cargar(r.partida, r.codigo);
+      } catch {
+        return { ok: false, motivo: "sin_conexion" };
+      }
       return { ok: true };
     },
     async olvidar() {
       if (guardadoProgramado) clearTimeout(guardadoProgramado);
       guardadoProgramado = null;
       await guardian.olvidar();
-      const j = Jornada.iniciar(turnoDeInicio(), mundo, isTestMode ? 1 : semillaAleatoria());
+      const j = jornadaNueva(isTestMode ? 1 : semillaAleatoria());
       set({
         ...desdeJornada(j),
         nombre: "",
@@ -555,12 +593,27 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
     async continuar() {
       const local = await guardian.cargarLocal();
       if (!local) return false;
-      cargar(local.partida, local.codigo);
+      try {
+        await cargar(local.partida, local.codigo);
+      } catch {
+        return false; // el contenido de su turno no llegó (sin conexión)
+      }
       void guardian.subir().then(refrescarGuardado);
       return true;
     },
   };
 });
+
+/**
+ * El contenido del turno de inicio y del siguiente (para "Checar salida"). En pruebas con `&turno=N` (N ≥ 2),
+ * la escena pasa a ese turno en cuanto llega su chunk; el gancho `ready` de las pruebas espera esto.
+ */
+export const contenidoInicial: Promise<void> = prepararTurnos(TURNO_DE_INICIO)
+  .then(() => {
+    if (!guardian.estado && usePartida.getState().jornada.turno.turno !== TURNO_DE_INICIO)
+      usePartida.setState(desdeJornada(jornadaNueva(1)));
+  })
+  .catch(() => undefined);
 
 // Al volver la conexión se sube lo pendiente.
 if (typeof window !== "undefined")

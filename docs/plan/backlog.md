@@ -88,6 +88,8 @@ F0–F2 detalladas; F3+ se detallan al iniciar la fase.
 - **Hacer:** páginas de `man` en español para todos los comandos del motor (hoy faltan head, tail, mkdir, touch, cp, mv, rm, grep, wc, sort, uniq, cut y exit, y responden "No manual entry"); `cp`/`mv` con destino `carpeta/` inexistente dan el error real ("Not a directory") en vez de crear un archivo; `!N` (expansión del historial) da el globo de pensamiento en vez de "command not found"; `sort -k N,M` se implementa (hoy se trata como `-k N`). Goldens nuevos para cp, mv y sort.
 - **Listo cuando:** prueba que `man <cmd>` existe para cada comando; goldens nuevos en verde en el job `debian:stable`.
 
+### F1-13 · `cp -r` deja las carpetas copiadas con el modo de origen · `hecha (2026-11-30)` *(como GNU cp sin -p: modo de origen menos la umask, puesto al final para poder copiar adentro; golden `cp/directorio-r-modos` capturado en el sistema real: `.llaves` 750 → `drwxr-x---`. Lo necesita el respaldo de `.r/` del T2)*
+
 ### F1-11 · `npm run play --exec` · `hecha (2026-11-24)` *(también shell interactivo y por stdin sobre el mundo base; `--mision` en F2-06)*
 
 ---
@@ -262,9 +264,33 @@ Salida de la fase: T0–T1 jugables de punta a punta; continuar con el código e
 - **Hacer:** `playtester-novato` en T0–T1, playtest con personas, correcciones; revisión de seguridad y visual; `develop` → `main` con aprobación del usuario.
 - **Listo cuando:** T0–T1 de punta a punta en producción y continuar con código en otra computadora.
 
-## F5 en adelante (resumen)
+## F5 — Turnos encadenados, T2–T4 y SQL
 
-- **F5** `sql.js` · generador `mes.db` · `sqlite3` · app Datos · T2–T4 · favores T1–T3.
+Salida de la fase: T0–T4 jugables de punta a punta (T4 con `sqlite3` y la app Datos), favores T1–T3. Antes de construir cada turno se le presenta al usuario su guion (misiones, conceptos, diálogos, presentación, decisiones) y se espera su aprobación (indicación del usuario, 2026-11-30).
+
+### F5-01 · Turnos encadenados y turnos bajo demanda · `hecha (2026-11-30)`
+- **Hecho:** al checar salida el turno siguiente llega con tu mundo, tus misiones y favores terminados (estrellas), los favores pendientes (no caducan) y las banderas de la historia; las de la interfaz (`llamo_*`, `uso_*`, `inicio_sesion`) son del turno (`Jornada.checarSalida`). El guardado son diferencias contra el mundo de referencia (mundo base + parches de lo ya iniciado a hora fija por misión, ADR-022): los archivos largos de la historia no van en la partida. Los parches ganan a un archivo del jugador que estorbe. Libreta y calendario (DOM y 3D) con todos los días trabajados y su resumen; se corrigió el renglón con sello que se salía de la tarjeta. El harness y `npm run play` empiezan cada misión con lo que llega antes (`llegadaDe`); prueba de la partida completa encadenada con 25 semillas. Turnos desde el T2 como chunks diferidos (ADR-023; JS inicial 424.6 KB de 450); `?test=1&turno=N`; "Checar salida" espera el chunk del turno siguiente. Probado de punta a punta con un T2 de juguete (no se subió; la prueba e2e queda para el T2 real).
+- **Verificar:** `tests/game/turnos.test.ts`, `tests/content/partida-completa.test.ts`, `tests/content/secuencia.test.ts`, `tests/game/calendario.test.ts`; e2e de escritorio.
+
+### F5-02 · Guion del Turno 2 · `en-progreso` *(propuesta en `docs/plan/turnos/turno-02.md`; espera las respuestas del usuario a D-31–D-34)*
+- **Hacer:** presentar el plan del T2 (misiones, conceptos, diálogos, cómo se presenta, mundo, favores, decisiones) y ajustarlo con el usuario.
+- **Listo cuando:** el usuario lo aprueba; se actualizan `02-trama.md`, `03-curriculo.md` y `decisiones-abiertas.md`.
+
+### F5-03 · Motor para el T2 · `pendiente` · depende: F5-02
+- **Hacer:** `{{variable}}` en las fechas del mundo base y de los parches; generador `log_impresora`; predicado `salida_de` (salida de un comando en un mundo aparte); `less` según D-31 (visor, `man`, goldens, página de libreta); llaves ficticias de R. en `.r/.llaves/` (640, grupo `sistemas`).
+- **Listo cuando:** pruebas unitarias y goldens en verde; `verificador-fidelidad` sin desviaciones no documentadas.
+
+### F5-04 · Contenido del T2 · `pendiente` · depende: F5-03
+- **Hacer:** T2-M1 a T2-M4, favores según D-32, llamadas del T2, páginas de libreta, diccionario; e2e "T1 completo → Checar salida → T2" y "T2 completo"; capturas.
+- **Listo cuando:** harness con 25 semillas, partida completa en verde, `revisor-curricular`, `disenador-narrativo` y `playtester-novato` sin bloqueantes, capturas aprobadas.
+
+### F5-05 · Fin del contenido publicado (D-33) · `pendiente` · depende: F5-02
+
+### Resto de F5 (se detalla al llegar)
+- T3 (guion → motor → contenido), `sql.js` en un worker, generador de `mes.db` con semilla, `sqlite3`, app Datos, predicados SQL, T4, favores T1–T3.
+
+## F6 en adelante (resumen)
+
 - **F6** Red · app Red · `wall` · T5 · favores T4–T5 · auditoría de seguridad · **v0.2**.
 - **F7** T6–T8 · tiempo extra · logros · repetir misiones.
 - **F8** T9–T13 · finales · epílogo · **v0.9**.

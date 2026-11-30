@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { archivosYaml, leerYaml } from "../../scripts/lib/contenido";
 import { compilarContenido, type TurnoCompilado } from "../../src/engine/mision/compilar";
-import { diaDeCalendario, estrellasDeTurno, fechaLarga, resumenDelDia } from "../../src/game/calendario";
+import {
+  diaDeCalendario,
+  diasTrabajados,
+  estrellasDeTurno,
+  fechaLarga,
+  resumenDelDia,
+} from "../../src/game/calendario";
 
 const { turnos } = compilarContenido(
   archivosYaml("content/misiones").map((ruta) => {
@@ -10,6 +16,7 @@ const { turnos } = compilarContenido(
     return { ruta, datos: y.datos };
   }),
 );
+const t0 = turnos.get("00") as TurnoCompilado;
 const t1 = turnos.get("01") as TurnoCompilado;
 
 describe("calendario (F4-08)", () => {
@@ -47,6 +54,21 @@ describe("calendario (F4-08)", () => {
     const r = resumenDelDia(t1, completadas, true, []);
     expect(r.estrellas).toBe(3);
     expect(r.favores.map((f) => f.estrellas)).toEqual([2]);
+  });
+
+  it("días trabajados (F5-01): los anteriores terminados con sello o estrellas; hoy, según vaya", () => {
+    const completadas = Object.fromEntries(t1.misiones.map((m) => [m.id, 2] as const));
+    const t2: TurnoCompilado = { ...t1, turno: 2, misiones: [], favores: [] };
+    const dias = diasTrabajados([t0, t1, t2], completadas, false, [
+      { mision: "t1-m01-donde-estoy", pestana: "historia", texto: "Mi carpeta." },
+    ]);
+    expect(dias.map((d) => [d.fecha, d.terminado, d.sello, d.estrellas])).toEqual([
+      ["2026-10-27", true, "Bienvenida", null],
+      ["2026-10-28", true, null, 2],
+      ["2026-10-29", false, null, null],
+    ]);
+    expect(dias[1]?.hallazgos).toEqual(["Mi carpeta."]);
+    expect(diasTrabajados([t0, t1], completadas, true, []).at(-1)?.terminado).toBe(true);
   });
 
   it("del clic en la hoja del calendario sale el día (columnas L–D, del 26 oct al 16 nov)", () => {

@@ -1348,6 +1348,8 @@ fieldset.ajuste label {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.2em 0.6em;
+  /* Igual en el botón y en el renglón con sello (un div): si no, el div se sale de la tarjeta. */
+  box-sizing: border-box;
   width: 100%;
   font: inherit;
   text-align: left;

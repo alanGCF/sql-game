@@ -3,7 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { useState } from "react";
 import * as THREE from "three";
 import { iluminacion } from "../game/hora";
-import { usePartida } from "../game/partidaStore";
+import { contenidoInicial, usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
 import { isTestMode, lienzoReducido, setTestHook } from "../test-hooks";
 import { CamaraSentada, ProyectorMonitor } from "./CamaraSentada";
@@ -95,7 +95,8 @@ export function Escena() {
         setTestHook("webgl", gl.capabilities.isWebGL2);
         setTestHook("info", () => ({ calls: gl.info.render.calls, triangles: gl.info.render.triangles }));
         setTestHook("cuadros", () => gl.info.render.frame);
-        setTestHook("ready", true);
+        // Lista cuando también llegó el contenido del turno de inicio (&turno=N en pruebas).
+        void contenidoInicial.then(() => setTestHook("ready", true));
       }}
     >
       <color attach="background" args={[ESTILO.fondo]} />

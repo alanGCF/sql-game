@@ -7,11 +7,13 @@ import { conUsuario } from "../usuario";
 import { plantilla, VariableDesconocida } from "../vars";
 import { vfsDesde } from "../vfs";
 import { diferencias } from "../vfs-diff";
+import type { TurnoCompilado } from "./compilar";
 import type { Curriculo, Personajes } from "./curriculo";
 import { type Mision, type Paso, validarMision } from "./esquema";
 import { revisarConCurriculo } from "./harness-curriculo";
 import { calcularEsperado, evaluar } from "./predicados";
 import { MisionEnCurso } from "./runtime";
+import { llegadaDe } from "./secuencia";
 
 /** Harness de contenido (docs/plan/07-calidad-harness.md §2). */
 
@@ -27,6 +29,11 @@ export interface OpcionesHarness {
   personajes?: Personajes;
   /** Mundo base (content/mundo/); por omisión, solo la carpeta personal del usuario inicial. */
   mundo?: MundoBase;
+  /**
+   * Todo el contenido compilado, en el orden del calendario: con el mundo base, cada misión empieza con los
+   * parches de lo que llega antes en el juego (F5-01). Lo que hace el jugador lo prueba la partida completa.
+   */
+  turnos?: readonly TurnoCompilado[];
 }
 
 /**
@@ -38,7 +45,15 @@ export const usuarioDePrueba = (semilla: number): string =>
 
 function iniciar(m: Mision, semilla: number, o: OpcionesHarness): MisionEnCurso {
   const jugador = usuarioDePrueba(semilla);
-  if (o.mundo) return MisionEnCurso.sobreMundo(m, o.mundo, semilla, new Set(), jugador);
+  if (o.mundo)
+    return MisionEnCurso.sobreMundo(
+      m,
+      o.mundo,
+      semilla,
+      new Set(),
+      jugador,
+      o.turnos && llegadaDe(o.turnos, m.id),
+    );
   const mi = conUsuario(m, jugador);
   const reloj = GameClock.desde(inicioTurno(mi.turno));
   const home = `/home/${mi.usuario_inicial}`;

@@ -11,6 +11,7 @@ import {
   cargarLlamadas,
   cargarMundo,
   cargarPersonajes,
+  cargarTurnos,
   flagsConocidas,
   leerYaml,
 } from "./lib/contenido";
@@ -24,6 +25,7 @@ const { values, positionals } = parseArgs({
 const curriculo = cargarCurriculo();
 const personajes = cargarPersonajes();
 const mundo = cargarMundo();
+const turnos = cargarTurnos();
 const validas: Mision[] = [];
 
 const archivos = positionals.length
@@ -38,7 +40,13 @@ for (const f of archivos) {
     continue;
   }
   const datos = y.datos;
-  const h = await revisarMision(datos, { semillas: Number(values.semillas), curriculo, personajes, mundo });
+  const h = await revisarMision(datos, {
+    semillas: Number(values.semillas),
+    curriculo,
+    personajes,
+    mundo,
+    turnos,
+  });
   const v = validarMision(datos);
   if (v.ok) validas.push(v.mision);
   const e = h.filter((x) => x.severidad === "error");

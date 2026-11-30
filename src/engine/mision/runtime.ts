@@ -39,26 +39,95 @@ export interface GuardadoMision {
 /** El avance de la misión sin el mundo (la jornada guarda el mundo completo aparte). */
 export type AvanceMision = Omit<GuardadoMision, "diff">;
 
+/** La misión con tu usuario en lugar de `{{usuario}}` (F4-17). */
+function misionDelJugador(mision: Mision, varsPartida: Variables): Mision {
+  return varsPartida.usuario ? conUsuario(mision, varsPartida.usuario) : mision;
+}
+
+/** Variables de la partida más las propias de la misión, resueltas con la semilla. */
+function variablesDeMision(mision: Mision, semilla: number, varsPartida: Variables): Variables {
+  return { ...varsPartida, ...resolverVariables(semilla, mision.variables ?? {}) };
+}
+
+/**
+ * Aplica los parches de una misión (ya con tu usuario) a un mundo. `ahora` es la hora de lo que se crea sin
+ * fecha propia. Los parches siempre ganan: si el jugador dejó un archivo donde un parche necesita una carpeta,
+ * el archivo se reemplaza (el contenido de la historia tiene que existir para que la misión se pueda resolver).
+ */
+function aplicarParches(vfs: Vfs, mision: Mision, semilla: number, vars: Variables, ahora: number): void {
+  const texto = (t: string) => plantilla(t, vars);
+  for (const p of mision.mundo?.parches ?? []) {
+    if (p.tipo === "archivo" || p.tipo === "carpeta") {
+      const e: Entrada = { ruta: p.tipo === "carpeta" ? `${p.ruta.replace(/\/$/, "")}/` : p.ruta };
+      if (p.tipo === "archivo" && p.contenido !== undefined) e.contenido = texto(p.contenido);
+      if (p.propietario) e.dueno = p.propietario;
+      if (p.tipo === "archivo" && p.grupo) e.grupo = p.grupo;
+      if (p.modo) e.modo = p.modo.replace(/^0(?=\d{3}$)/, "");
+      if (p.tipo === "archivo" && p.modificado) e.mtime = `${p.modificado.replace(/Z?$/, "")}Z`;
+      agregarEntradas(vfs, [e], ahora, { forzar: true });
+    } else if (p.tipo === "borrar") {
+      if (vfs.exists(p.ruta)) vfs.remove(p.ruta, { name: "root", groups: ["root"], home: "/root" }, true);
+    } else if (p.tipo === "generador") {
+      const gen = GENERADORES[p.generador];
+      if (!gen) throw new NoImplementado(`generador desconocido: ${p.generador}`);
+      const cantidad = Number(texto(String(p.cantidad)));
+      const rng = crearRng(subSemilla(semilla, `${mision.id}:${p.generador}`));
+      agregarEntradas(vfs, gen(rng, p.destino, cantidad, mision.usuario_inicial, vars), ahora, {
+        forzar: true,
+      });
+    } else {
+      throw new NoImplementado("parches SQL llegan con el motor SQL (F5)");
+    }
+  }
+}
+
+/**
+ * Los parches de una misión sobre otro mundo (el de referencia de la jornada), exactamente como los aplica
+ * `MisionEnCurso` al iniciarla con la misma semilla, variables y hora.
+ */
+export function aplicarParchesDeMision(
+  vfs: Vfs,
+  mision: Mision,
+  semilla: number,
+  varsPartida: Variables,
+  ahora: number,
+): void {
+  aplicarParches(
+    vfs,
+    misionDelJugador(mision, varsPartida),
+    semilla,
+    variablesDeMision(mision, semilla, varsPartida),
+    ahora,
+  );
+}
+
 /**
  * Una misión en curso sobre el mundo de la partida: aplica parches, evalúa objetivos por resultado
  * después de cada acción, dispara eventos, da pistas por nivel, califica y se puede restaurar o guardar.
  */
 export class MisionEnCurso {
-  /** Misión sobre el mundo base, con la sesión inicial y el reloj al inicio de su turno. */
+  /**
+   * Misión sobre el mundo base, con la sesión inicial y el reloj al inicio de su turno. Con `llegada`
+   * (`llegadaDe` de secuencia.ts), el mundo trae antes los parches de lo que llega primero en el juego y el
+   * reloj empieza a la hora de la misión.
+   */
   static sobreMundo(
     mision: Mision,
     mundo: MundoBase,
     semilla: number,
     flags = new Set<string>(),
     jugador?: string,
+    llegada?: { previos: readonly { mision: Mision; hora: number }[]; hora: number } | null,
   ): MisionEnCurso {
     const { shell, vars } = crearShellBase(mundo, semilla, {
       host: mision.host_inicial,
       usuario: mision.usuario_inicial,
-      ahora: inicioTurno(mision.turno),
+      ahora: llegada ? new Date(llegada.hora).toISOString() : inicioTurno(mision.turno),
       ...(jugador ? { jugador } : {}),
     });
-    return new MisionEnCurso(mision, shell, semilla, vars, flags);
+    for (const p of llegada?.previos ?? [])
+      aplicarParchesDeMision(shell.mundo.vfs, p.mision, semilla, vars, p.hora);
+    return new MisionEnCurso(mision, shell, semilla, vars, flags, llegada ? { parchesEn: llegada.hora } : {});
   }
 
   readonly cumplidos = new Set<string>();
@@ -80,11 +149,22 @@ export class MisionEnCurso {
      * `colocarSesion: false` para un favor que empieza a mitad de otra misión (no mueve al jugador).
      * `restaurando: true` al cargar una partida: el mundo guardado ya trae los parches y la sesión.
      */
-    opciones: { colocarSesion?: boolean; restaurando?: boolean } = {},
+    /**
+     * `parchesEn`: hora (ms) que llevan los archivos que crean sus parches sin fecha propia. La jornada la fija
+     * por misión para que el mundo de referencia del guardado sea el mismo al guardar y al cargar.
+     */
+    opciones: { colocarSesion?: boolean; restaurando?: boolean; parchesEn?: number } = {},
   ) {
-    this.mision = varsPartida.usuario ? conUsuario(mision, varsPartida.usuario) : mision;
-    this.vars = { ...varsPartida, ...resolverVariables(semilla, mision.variables ?? {}) };
-    if (!opciones.restaurando) this.aplicarParches(semilla);
+    this.mision = misionDelJugador(mision, varsPartida);
+    this.vars = variablesDeMision(mision, semilla, varsPartida);
+    if (!opciones.restaurando)
+      aplicarParches(
+        shell.mundo.vfs,
+        this.mision,
+        semilla,
+        this.vars,
+        opciones.parchesEn ?? shell.mundo.reloj.now(),
+      );
     // shortcut: restaurando, el "inicio de la misión" (restaurar()) es el momento de cargar la partida.
     this.base = shell.mundo.vfs.clone();
     if (opciones.colocarSesion !== false && !opciones.restaurando) this.colocarSesion();
@@ -92,32 +172,6 @@ export class MisionEnCurso {
 
   private texto(t: string): string {
     return plantilla(t, this.vars);
-  }
-
-  private aplicarParches(semilla: number): void {
-    const vfs = this.shell.mundo.vfs;
-    const ahora = this.shell.mundo.reloj.now();
-    for (const p of this.mision.mundo?.parches ?? []) {
-      if (p.tipo === "archivo" || p.tipo === "carpeta") {
-        const e: Entrada = { ruta: p.tipo === "carpeta" ? `${p.ruta.replace(/\/$/, "")}/` : p.ruta };
-        if (p.tipo === "archivo" && p.contenido !== undefined) e.contenido = this.texto(p.contenido);
-        if (p.propietario) e.dueno = p.propietario;
-        if (p.tipo === "archivo" && p.grupo) e.grupo = p.grupo;
-        if (p.modo) e.modo = p.modo.replace(/^0(?=\d{3}$)/, "");
-        if (p.tipo === "archivo" && p.modificado) e.mtime = `${p.modificado.replace(/Z?$/, "")}Z`;
-        agregarEntradas(vfs, [e], ahora);
-      } else if (p.tipo === "borrar") {
-        if (vfs.exists(p.ruta)) vfs.remove(p.ruta, { name: "root", groups: ["root"], home: "/root" }, true);
-      } else if (p.tipo === "generador") {
-        const gen = GENERADORES[p.generador];
-        if (!gen) throw new NoImplementado(`generador desconocido: ${p.generador}`);
-        const cantidad = Number(this.texto(String(p.cantidad)));
-        const rng = crearRng(subSemilla(semilla, `${this.mision.id}:${p.generador}`));
-        agregarEntradas(vfs, gen(rng, p.destino, cantidad, this.mision.usuario_inicial, this.vars), ahora);
-      } else {
-        throw new NoImplementado("parches SQL llegan con el motor SQL (F5)");
-      }
-    }
   }
 
   private colocarSesion(): void {

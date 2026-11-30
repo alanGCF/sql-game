@@ -1,4 +1,4 @@
-import { diasConSello, resumenDelDia, selloDeTurno } from "../game/calendario";
+import { diasTrabajados } from "../game/calendario";
 import { usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
 
@@ -32,50 +32,53 @@ function Estrellas({ n }: { n: number | null }) {
  * Calendario de pared al acercarse (F4-08): los días trabajados con sus estrellas y, al elegir uno (aquí o
  * con clic en la hoja), su resumen: misiones con estrellas, favores hechos y lo que quedó en la libreta.
  */
-// shortcut: solo el turno en curso; los turnos anteriores llegan cuando haya más de un turno jugable (F5).
 export function Calendario() {
   const jornada = usePartida((s) => s.jornada);
   const apuntes = usePartida((s) => s.apuntes);
   usePartida((s) => s.eventos); // se vuelve a dibujar cuando avanza el turno
   const diaElegido = useEscena((s) => s.diaElegido);
   const elegirDia = useEscena((s) => s.elegirDia);
-  const dia = resumenDelDia(jornada.turno, jornada.completadas(), jornada.turnoCompletado(), apuntes);
-  const elegido = diaElegido === dia.fecha ? dia : null;
-  // La bienvenida (T0) no se califica: lleva sello (F4-14).
-  const sello = selloDeTurno(jornada.turno.turno);
+  const dias = diasTrabajados(jornada.turnos(), jornada.completadas(), jornada.turnoCompletado(), apuntes);
+  const hoy = dias.at(-1)?.fecha;
+  // Los días pasados con sello (la bienvenida del T0, F4-14) no se califican ni tienen resumen.
+  const elegido = dias.find((d) => d.fecha === diaElegido && (!d.sello || d.fecha === hoy)) ?? null;
 
   return (
     <>
       <nav className="cal-dias" aria-label="Días trabajados">
         <h3>Días trabajados</h3>
-        {diasConSello(jornada.turno.turno).map((d) => (
-          <div key={d.fecha} className="cal-dia cal-dia-sello">
-            <span className="cal-dia-fecha">{fechaCorta(d.fecha)}</span>
-            <span className="cal-sello">{d.sello}</span>
-          </div>
-        ))}
-        <button
-          type="button"
-          className="cal-dia"
-          aria-pressed={elegido !== null}
-          onClick={() => elegirDia(elegido ? null : dia.fecha)}
-        >
-          <span className="cal-dia-fecha">{fechaCorta(dia.fecha)}</span>
-          {dia.terminado ? (
-            sello ? (
-              <span className="cal-sello">{sello}</span>
-            ) : (
-              <Estrellas n={dia.estrellas} />
-            )
+        {dias.map((d) =>
+          d.sello && d.fecha !== hoy ? (
+            <div key={d.fecha} className="cal-dia cal-dia-sello">
+              <span className="cal-dia-fecha">{fechaCorta(d.fecha)}</span>
+              <span className="cal-sello">{d.sello}</span>
+            </div>
           ) : (
-            <span className="cal-pendiente">hoy</span>
-          )}
-          {dia.favores.length > 0 && (
-            <span className="cal-favores">
-              {dia.favores.length} {dia.favores.length === 1 ? "favor" : "favores"}
-            </span>
-          )}
-        </button>
+            <button
+              key={d.fecha}
+              type="button"
+              className="cal-dia"
+              aria-pressed={elegido?.fecha === d.fecha}
+              onClick={() => elegirDia(elegido?.fecha === d.fecha ? null : d.fecha)}
+            >
+              <span className="cal-dia-fecha">{fechaCorta(d.fecha)}</span>
+              {d.terminado ? (
+                d.sello ? (
+                  <span className="cal-sello">{d.sello}</span>
+                ) : (
+                  <Estrellas n={d.estrellas} />
+                )
+              ) : (
+                <span className="cal-pendiente">hoy</span>
+              )}
+              {d.favores.length > 0 && (
+                <span className="cal-favores">
+                  {d.favores.length} {d.favores.length === 1 ? "favor" : "favores"}
+                </span>
+              )}
+            </button>
+          ),
+        )}
         <p className="cal-ayuda">También puedes darle clic al día en la hoja.</p>
       </nav>
       {elegido && (

@@ -5,7 +5,7 @@ import { DoubleSide, type Group, type MeshStandardMaterial, Vector3 } from "thre
 import { enmascararCodigo } from "../../shared/codigo";
 import { inicioTurno } from "../engine/calendario";
 import { useAjustes } from "../game/ajustes";
-import { diaDeCalendario, diasConSello, resumenDelDia, selloDeTurno } from "../game/calendario";
+import { diaDeCalendario, diasTrabajados } from "../game/calendario";
 import { contenidoComun } from "../game/contenido";
 import { iluminacion } from "../game/hora";
 import { usePartida } from "../game/partidaStore";
@@ -491,25 +491,21 @@ function Calendario() {
   const vista = useEscena((s) => s.vista);
   const elegirDia = useEscena((s) => s.elegirDia);
   const hoy = inicioTurno(jornada.turno.turno).slice(0, 10);
-  const terminado = jornada.turnoCompletado();
-  const completadas = jornada.completadas();
-  const resumen = resumenDelDia(jornada.turno, completadas, terminado, []);
-  const sello = selloDeTurno(jornada.turno.turno);
-  const marcas: Record<string, MarcaDia> = {
-    [hoy]: sello
-      ? { estrellas: null, favores: 0, ...(terminado ? { sello } : {}) }
-      : { estrellas: resumen.estrellas, favores: resumen.favores.length },
-  };
-  // Los días anteriores sin calificación (la bienvenida) llevan su sello (F4-14).
-  for (const d of diasConSello(jornada.turno.turno))
-    marcas[d.fecha] = { estrellas: null, favores: 0, sello: d.sello };
+  const dias = diasTrabajados(jornada.turnos(), jornada.completadas(), jornada.turnoCompletado(), []);
+  // Cada día trabajado: estrellas y favores; los que no se califican (la bienvenida, F4-14), su sello, y hoy
+  // solo al terminar.
+  const marcas: Record<string, MarcaDia> = {};
+  for (const d of dias)
+    marcas[d.fecha] = d.sello
+      ? { estrellas: null, favores: 0, ...(d.terminado ? { sello: d.sello } : {}) }
+      : { estrellas: d.estrellas, favores: d.favores.length };
   const tex = useTexturaCanvas(512, 520, dibujarCalendario(hoy, marcas), `${hoy}|${JSON.stringify(marcas)}`);
+  const conResumen = new Set(dias.filter((d) => !d.sello || d.fecha === hoy).map((d) => d.fecha));
   const clic = (e: ThreeEvent<MouseEvent>) => {
     if (vista !== "calendario" || !e.uv) return;
     e.stopPropagation();
     const dia = diaDeCalendario(e.uv);
-    // shortcut: solo el día del turno en curso tiene resumen; los anteriores llegan con más turnos (F5).
-    if (dia === hoy) elegirDia(dia);
+    if (dia && conResumen.has(dia)) elegirDia(dia);
   };
   return (
     <Interactivo nombre="Calendario" vista="calendario">
