@@ -75,7 +75,7 @@ jobs:
         env:
           PROYECTO: ${{ matrix.proyecto }}
       - if: failure()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-${{ matrix.proyecto }}
           path: |
@@ -115,7 +115,7 @@ jobs:
         env:
           CAPTURAS: "1"
       - if: failure()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: capturas-diferencias
           path: test-results
@@ -149,7 +149,7 @@ jobs:
           npx playwright test tests/e2e/capturas.spec.ts --project desktop-720 --update-snapshots=all
         env:
           CAPTURAS: "1"
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: capturas
           path: tests/e2e/capturas.spec.ts-snapshots/
