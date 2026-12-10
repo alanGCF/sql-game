@@ -56,3 +56,4 @@ Las nuevas se agregan aquí con opciones, recomendación y qué bloquean. Detall
 | D-32 | ¿El T2 lleva favor propio? A: T2-F2 "La ronda de la caseta" (Vigilancia, `tail` + `ls -l`) · B: solo el T2-F1 del currículo (llega al inicio del T3) | A | Favores del T2 |
 | D-33 | ¿Qué ve quien termina el último turno publicado? A: "Checar salida" → "Continuará…" · B: nada, como hoy | A | Releases con turnos a medias |
 | D-34 | ¿Quién trae la primera misión del T2? A: Eduardo en persona · B: llamada | A | T2-M1 |
+| D-35 | ¿Dónde se contesta un favor (objetivos `donde: libreta`, como T1-F1)? Hoy no hay dónde: un jugador no puede terminar el favor de Don Chuy. A: en la libreta, un campo "Responder" en el post-it del favor (como dice D-17: hallazgos en la libreta) · B: en la app Tickets, con una sección de favores · C: llamándole a quien lo pidió (opción "Ya tengo lo que me pediste" y tecleas la respuesta) | A | T1-F1 en producción y todos los favores |

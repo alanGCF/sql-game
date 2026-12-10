@@ -4,7 +4,7 @@ Lista viva de todo lo que falta y **no se puede olvidar**: acciones del usuario,
 
 **Cómo se mantiene:** al cerrar un pendiente, se borra su renglón (o se pasa a "Hecho recientemente" con fecha) en el mismo commit que lo resuelve. Lo nuevo se agrega con un id (`U-`, `A-`, `D-`) y la fecha en que apareció. Las decisiones de funcionalidad o estética siguen en `decisiones-abiertas.md`; aquí solo se enlazan.
 
-Última revisión: 2026-11-30 (tarde).
+Última revisión: 2026-12-10.
 
 ---
 
@@ -35,6 +35,7 @@ Lista viva de todo lo que falta y **no se puede olvidar**: acciones del usuario,
 | U-5 (2026-11-29) | Al consultar la encuesta, **restar 1** a `linux_poco` | La prueba automatizada del Turno 0 en producción (2026-11-29) contestó "Lo vi en una clase…". Los totales no se borran con la retención. Las 2 partidas de prueba que se crearon ese día sí se borran solas a los 60 días sin actividad | La consulta SQL está en `docs/despliegue.md` §Encuesta |
 | U-6 (2026-11-07) | Tarea F0-02: instalar las skills "Tier 1" de `docs/skills.md` en tu Claude Code local y **autorizar Context7** en los conectores de claude.ai | Context7 da la documentación actual de librerías. Sigue sin autorizar: las sesiones caen a `npm view` y a los tipos instalados | claude.ai → Settings → Connectors |
 | U-8 (2026-11-30) | **Revisar el guion del Turno 2** y contestar D-31 a D-34 | El T2 no se construye hasta que lo apruebes (indicación tuya del 2026-11-30) | Leer `docs/plan/turnos/turno-02.md`; las decisiones están al final |
+| U-9 (2026-12-10) | Contestar **D-35**: dónde se contesta un favor (hoy el de los lentes de Don Chuy no se puede terminar) | Es un error en producción (A-8); bloquea T1-F1 y todos los favores futuros | `decisiones-abiertas.md` D-35; la recomendación es un campo "Responder" en el post-it del favor, en la libreta |
 | U-7 (2026-11-29) | Decisiones narrativas opcionales que dejó la revisión del Turno 0 | No bloquean nada. Conviene decidirlas antes de escribir T2–T4 (F5) para no reescribir | Ver la lista debajo de esta tabla. El agente las registra en `decisiones-abiertas.md` y en `02-trama.md` cuando decidas |
 
 **Pasos de U-1:**
@@ -62,6 +63,7 @@ Ya no hace falta nada sobre la retención de logs. El aviso de Créditos dice qu
 | A-5 | Playtest **ronda 2** (con personas y con `playtester-novato`) | F6 | `06-roadmap.md` |
 | A-6 | Rotación de `PARTIDAS_PEPPER`: aceptar la clave anterior al leer (`PARTIDAS_PEPPER_ANTERIOR`) y recalcular el hash al guardar | Antes de necesitar rotarla; a más tardar en F9 | Hoy no existe: rotar la clave dejaría inservibles los números de empleado guardados. `08-seguridad.md` §Revisión, paso 5 |
 | A-7 | Revisión mensual de alertas de Dependabot y actualización de dependencias | Cada mes (pendiente desde 2026-11) | `08-seguridad.md` §Revisión, paso 4. Dependencia nueva = ADR |
+| A-8 (2026-12-10) | **Error en producción:** el favor T1-F1 (lentes de Don Chuy) no se puede terminar en el navegador. Su objetivo se contesta con `donde: libreta`, pero la libreta no tiene dónde escribir la respuesta y la app Tickets solo lista `donde: ticket`. Las e2e lo contestan con el gancho `responder` y no lo detectaron | En cuanto el usuario conteste D-35 | Agregar la vía de respuesta que elija el usuario y una e2e que conteste el favor **por la interfaz** (sin el gancho). Detalle en `turnos/turno-01.md` §Favor |
 
 ---
 
