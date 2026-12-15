@@ -119,6 +119,7 @@ Se listan con `grep -rn "shortcut:" src server shared scripts`. Al resolver uno,
 
 ## Hecho recientemente
 
+- 2026-12-15: `npm audit fix` (solo el lockfile): `cross-spawn` 7.0.6 crítica (inyección de comandos en Windows; viene de drei → `cross-env`, herramienta de desarrollo) y `minimatch` 11.0.9 baja (del servidor, `@fastify/static` → `glob`). La auditoría de dependencias de CI vuelve a verde. Siguen abiertos los PR de Dependabot de esa semana (A-7).
 - 2026-12-15: F4-22, los favores se contestan por teléfono (D-35, opción C). El de los lentes de Don Chuy ya se puede terminar en el navegador (antes no había dónde contestarlo); e2e que lo contesta por la interfaz. **Falta llevarlo a producción** (A-1).
 - 2026-11-30: F5-01 (turnos encadenados: mundo, estrellas, libreta, calendario y favores pasan al turno siguiente; guardado contra el mundo de referencia; turnos bajo demanda; harness con lo que llega antes; partida completa encadenada), F1-13 (`cp -r` y el modo de las carpetas) y guion del T2 para revisión.
 - 2026-11-29: release v0.1, CodeQL en 0, e2e de CI en paralelo y sin cola de GPU, aviso de privacidad en Créditos, limpieza de la encuesta por lotes, decoración del T0 (globos de A y tarjeta de B).
