@@ -1563,3 +1563,49 @@ fieldset.ajuste label {
   white-space: nowrap;
   font-size: 1.9em;
 }
+
+/* Le dices por teléfono lo que te pidió (D-35): pregunta, campo para teclear y botones en la tarjeta. */
+.llamada-respuesta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0 1em 0.9em;
+}
+.llamada-respuesta-pregunta {
+  font-size: 0.85em;
+  color: #5a4f45;
+}
+.llamada-respuesta-campo {
+  font: inherit;
+  padding: 0.5em 0.7em;
+  border: 2px solid #23665a;
+  border-radius: 8px;
+  color: #2b2622;
+  background: #fff;
+}
+.llamada-respuesta-campo:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+.llamada-respuesta-botones {
+  display: flex;
+  gap: 0.5em;
+  justify-content: flex-end;
+}
+.llamada-respuesta-botones .dialogo-opcion {
+  width: auto;
+  font-weight: 700;
+}
+.llamada-respuesta-botones .llamada-respuesta-colgar {
+  font-weight: 400;
+  color: #5a4f45;
+}
+.llamada-respuesta-botones .dialogo-opcion:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.llamada-respuesta-botones kbd {
+  font-family: var(--fuente-mono);
+  font-size: 0.75em;
+  margin-left: 0.3em;
+}

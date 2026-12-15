@@ -1,7 +1,7 @@
 // Harness de contenido: npm run validate:content [-- rutas...] [--semillas N]
 // Sin rutas revisa content/misiones/**/*.yaml y el ejemplo canónico. Sale con 1 si hay errores.
 import { parseArgs } from "node:util";
-import { revisarLlamadas } from "../src/engine/llamadas";
+import { contactosConEntrega, revisarLlamadas } from "../src/engine/llamadas";
 import { type Mision, validarMision } from "../src/engine/mision/esquema";
 import { revisarMision } from "../src/engine/mision/harness";
 import { revisarRepasos } from "../src/engine/mision/harness-curriculo";
@@ -58,7 +58,12 @@ for (const x of revisarRepasos(validas)) console.log(`aviso ${x.regla}: ${x.mens
 if (!positionals.length) {
   // Llamadas (F4-02): contra todas las misiones, para conocer las banderas que pueden pedir.
   const llamadas = cargarLlamadas();
-  const deLlamadas = revisarLlamadas(llamadas, personajes.personajes, flagsConocidas(validas, llamadas));
+  const deLlamadas = revisarLlamadas(
+    llamadas,
+    personajes.personajes,
+    flagsConocidas(validas, llamadas),
+    contactosConEntrega(validas),
+  );
   errores += deLlamadas.length;
   console.log(
     `${deLlamadas.length ? "✗" : "✓"} content/llamadas (${Object.keys(llamadas).length} contactos)`,

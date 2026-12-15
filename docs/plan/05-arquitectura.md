@@ -146,6 +146,7 @@ n_alarmas_fuga: { tipo: entero, min: 9, max: 23 }
 - `resolve(seed) → Vars` determinista (PRNG `xoshiro128**` o `mulberry32`, semilla de 32 bits por partida + sub-semillas por generador).
 - Plantillas `{{variable}}` en textos, archivos y servicios; generadores de logs y filas reciben `(rng, vars)`.
 - `respuesta.esperado_de`: una solución de referencia (comando o SQL) que el motor ejecuta sobre una copia oculta del mundo para calcular la respuesta correcta.
+- `respuesta.donde`: `ticket` (se contesta en la app Tickets) o `llamada` (se contesta marcándole a `respuesta.contacto`, quien lo pidió; favores, D-35). El harness exige que ese contacto tenga la sección `favores` en su guion de llamadas.
 
 ### Runtime de misiones
 

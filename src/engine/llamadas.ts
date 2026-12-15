@@ -42,10 +42,30 @@ const GuionPistas = z.strictObject({
   repite: Texto280,
 });
 
+/**
+ * Lo que dice un contacto cuando le marcas para contestarle lo que te pidió (un favor, D-35): contesta con
+ * las opciones entregar y platicar, te pide el dato y te dice si le cuadra. No gasta paciencia.
+ */
+const GuionFavores = z.strictObject({
+  saludo: Texto280,
+  entregar: z.string().min(1).max(90),
+  platicar: z.string().min(1).max(90),
+  /** Te pide que le digas (aquí tecleas la respuesta). */
+  pide: Texto280,
+  /** Le cuadra lo que le dijiste. */
+  bien: Texto280,
+  /** Con dos o más encargos suyos pendientes: ¿cuál le vas a decir? */
+  cual: Texto280,
+  /** No le cuadra y no hay un comentario para esa respuesta. */
+  mal: Texto280,
+});
+
 export const GuionLlamadasEsquema = z.strictObject({
   contacto: z.string().regex(/^[a-z_]+$/),
   /** Solo el contacto que da las pistas (companero). */
   pistas: GuionPistas.optional(),
+  /** Quien recibe por teléfono la respuesta de un favor (respuesta con donde: llamada, D-35). */
+  favores: GuionFavores.optional(),
   conversaciones: z.array(Conversacion).min(1),
   ponte_a_trabajar: z.array(Texto280).min(1),
   /** Lo que piensa el jugador cuando ya no le contestan. */
@@ -97,8 +117,17 @@ export function revisarLlamadas(
   guiones: Readonly<Record<string, GuionLlamadas>>,
   personajes: Personajes["personajes"],
   flagsConocidas: ReadonlySet<string>,
+  /** Contactos a los que una misión o favor les contesta por teléfono (respuesta con donde: llamada). */
+  conEntrega: ReadonlySet<string> = new Set(),
 ): string[] {
   const errores: string[] = [];
+  for (const c of conEntrega) {
+    const g = guiones[c];
+    if (!g)
+      errores.push(`${c}: una respuesta se contesta marcándole, pero no tiene teléfono (content/llamadas)`);
+    else if (!g.favores)
+      errores.push(`content/llamadas/${c}.yaml: falta la sección favores (le contestan por teléfono, D-35)`);
+  }
   for (const [archivo, g] of Object.entries(guiones)) {
     const donde = `content/llamadas/${archivo}.yaml`;
     if (g.contacto !== archivo)
@@ -127,6 +156,7 @@ export function revisarLlamadas(
     }
     const textos = [
       ...Object.values(g.pistas ?? {}),
+      ...Object.values(g.favores ?? {}),
       ...g.conversaciones.flatMap((c) => [
         ...c.lineas,
         ...(c.opciones ?? []).flatMap((o) => [o.texto, ...o.respuesta]),
@@ -148,4 +178,17 @@ export function flagsDeLlamadas(guiones: Readonly<Record<string, GuionLlamadas>>
   return Object.values(guiones).flatMap((g) =>
     g.conversaciones.flatMap((c) => (c.opciones ?? []).flatMap((o) => (o.flag ? [o.flag] : []))),
   );
+}
+
+/** Contactos a los que alguna misión les contesta por teléfono (D-35): para revisarLlamadas. */
+export function contactosConEntrega(
+  misiones: readonly { objetivos: readonly { cuando: unknown }[] }[],
+): Set<string> {
+  const contactos = new Set<string>();
+  for (const m of misiones)
+    for (const o of m.objetivos) {
+      const r = (o.cuando as { respuesta?: { donde?: string; contacto?: string } }).respuesta;
+      if (r?.donde === "llamada" && r.contacto) contactos.add(r.contacto);
+    }
+  return contactos;
 }

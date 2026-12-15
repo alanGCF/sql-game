@@ -193,6 +193,7 @@ Reglas (las valida el harness, regla C16):
 - No cambia banderas de la historia principal; recompensa: XP, estrellas y un objeto decorativo para el escritorio *(D-16)*.
 - Llega como post-it en el pizarrón, llamada entrante o visita; queda pendiente hasta completarse (no caduca).
 - Los datos también salen de la semilla.
+- Si pide un dato, se contesta marcándole a quien lo pidió (`respuesta` con `donde: llamada` y `contacto`, D-35); ese contacto necesita la sección `favores` en su guion de llamadas, y su favor cierra con una visita suya y el adorno.
 
 | Favor | Quién lo pide | Refuerza | Disponible desde | Qué pide |
 |---|---|---|---|---|

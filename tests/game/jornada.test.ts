@@ -293,3 +293,23 @@ describe("jornada: libreta (F4-05)", () => {
     expect(historia.every((e) => !e.texto?.includes("{{"))).toBe(true);
   });
 });
+
+describe("jornada: favores que se contestan por teléfono (D-35)", () => {
+  it("el favor de Don Chuy se le entrega a él, y solo cuando el favor está activo y sin contestar", async () => {
+    const j = Jornada.iniciar(t1, mundo, 5);
+    expect(j.entregasA("don_chuy")).toEqual([]);
+    for (const m of t1.misiones) await resolver(j, m);
+    expect(j.entregasA("don_chuy")).toEqual([
+      {
+        mision: "t1-f01-lentes-de-don-chuy",
+        objetivo: "responder-piezas",
+        pendiente: "Favor de Don Chuy: piezas de la Línea 1 en el turno matutino",
+      },
+    ]);
+    expect(j.entregasA("karla")).toEqual([]);
+    const favor = t1.favores.find((f) => f.id === "t1-f01-lentes-de-don-chuy");
+    if (!favor) throw new Error("sin favor");
+    await resolver(j, favor);
+    expect(j.entregasA("don_chuy")).toEqual([]);
+  });
+});

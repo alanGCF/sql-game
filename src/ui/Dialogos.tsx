@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { type ClipboardEvent, type DragEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import type { Dialogo } from "../game/dialogos";
 import { usePartida } from "../game/partidaStore";
 import { useEscena } from "../game/store";
@@ -19,6 +19,58 @@ function iniciales(nombre: string): string {
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+const capitalizar = (s: string) =>
+  s.replace(/^(¿?)(\p{L})/u, (_m, a: string, b: string) => a + b.toUpperCase());
+
+/**
+ * Le dices por teléfono lo que te pidió (D-35): se teclea, no se pega. Enter se lo dice; Colgar (o Esc, en el
+ * teléfono) termina la llamada sin decirle nada.
+ */
+function RespuestaPorTelefono({ pregunta, colgar }: { pregunta: string; colgar: () => void }) {
+  const entregar = usePartida((s) => s.entregar);
+  const pensar = useEscena((s) => s.pensar);
+  const [valor, setValor] = useState("");
+  const campo = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    campo.current?.focus();
+  }, []);
+  const bloquear = (e: ClipboardEvent | DragEvent) => {
+    e.preventDefault();
+    pensar("Mejor lo escribo yo, así se me queda.");
+  };
+  const decir = (e: FormEvent) => {
+    e.preventDefault();
+    if (valor.trim()) void entregar(valor);
+  };
+  return (
+    <form className="llamada-respuesta" onSubmit={decir}>
+      <label className="llamada-respuesta-pregunta" htmlFor="llamada-respuesta">
+        {capitalizar(pregunta)}
+      </label>
+      <input
+        id="llamada-respuesta"
+        ref={campo}
+        className="llamada-respuesta-campo"
+        value={valor}
+        onChange={(e) => setValor(e.target.value)}
+        onPaste={bloquear}
+        onDrop={bloquear}
+        autoComplete="off"
+        spellCheck={false}
+        maxLength={80}
+      />
+      <div className="llamada-respuesta-botones">
+        <button type="submit" className="dialogo-opcion" disabled={!valor.trim()}>
+          Decírselo <kbd>Enter</kbd>
+        </button>
+        <button type="button" className="dialogo-opcion llamada-respuesta-colgar" onClick={colgar}>
+          Colgar <kbd>Esc</kbd>
+        </button>
+      </div>
+    </form>
+  );
 }
 
 /** Cuánto suena una llamada entrante antes de irse al buzón. */
@@ -84,6 +136,8 @@ export function Dialogos() {
     // En captura, antes que la terminal o Tickets: Enter cierra el diálogo si no estás escribiendo
     // (campo vacío; en bash, Enter con la línea vacía no hace nada). Con opciones, 1–3 eligen.
     const tecla = (e: KeyboardEvent) => {
+      // Con el campo para decirle algo por teléfono, Enter es de ese campo (D-35).
+      if (actual.responder) return;
       const n = Number(e.key);
       const opcion = opciones > 0 && Number.isInteger(n) && n >= 1 && n <= opciones;
       if (e.key !== "Enter" && !opcion) return;
@@ -169,7 +223,15 @@ export function Dialogos() {
           </span>
         </div>
         <p className="llamada-texto">{actual.texto}</p>
-        <div className={actual.opciones?.length ? "llamada-pie con-opciones" : "llamada-pie"}>{boton}</div>
+        {actual.responder ? (
+          <RespuestaPorTelefono
+            key={`${actual.responder.mision}/${actual.responder.objetivo}`}
+            pregunta={actual.responder.pregunta}
+            colgar={() => usePartida.getState().colgar()}
+          />
+        ) : (
+          <div className={actual.opciones?.length ? "llamada-pie con-opciones" : "llamada-pie"}>{boton}</div>
+        )}
       </section>
     );
   }

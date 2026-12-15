@@ -53,6 +53,27 @@ describe("esquema de misión (regla C1)", () => {
       },
       /exactamente uno/,
     ],
+    [
+      "respuesta por llamada sin a quién marcarle (D-35)",
+      (m) => {
+        m.objetivos[2].cuando.respuesta.donde = "llamada";
+      },
+      /contacto/,
+    ],
+    [
+      "respuesta en la libreta, que no tiene dónde contestarse (D-35)",
+      (m) => {
+        m.objetivos[2].cuando.respuesta.donde = "libreta";
+      },
+      /objetivos\.2\.cuando/,
+    ],
+    [
+      "contacto en una respuesta de ticket",
+      (m) => {
+        m.objetivos[2].cuando.respuesta.contacto = "don_chuy";
+      },
+      /contacto/,
+    ],
     ["campo desconocido", (m) => (m.campo_raro = 1), /campo_raro|Unrecognized/i],
     ["id con formato inválido", (m) => (m.id = "Mision1"), /id: id tN-mNN-slug/],
     [
@@ -72,6 +93,16 @@ describe("esquema de misión (regla C1)", () => {
   ])("detecta: %s", (_nombre, mutar, patron) => {
     const e = errores(mutar);
     expect(e.join("\n")).toMatch(patron);
+  });
+});
+
+describe("respuestas por teléfono (D-35)", () => {
+  it("un favor se contesta marcándole a quien lo pidió: donde llamada con su contacto", () => {
+    const m = ejemplo() as Yaml;
+    m.objetivos[2].cuando.respuesta.donde = "llamada";
+    m.objetivos[2].cuando.respuesta.contacto = "don_chuy";
+    const r = validarMision(m);
+    expect(r.ok ? [] : r.errores).toEqual([]);
   });
 });
 

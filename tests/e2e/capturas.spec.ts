@@ -237,6 +237,53 @@ test("monitor: terminal con salida y app Tickets", async ({ page }) => {
   await captura(page, "monitor-tickets.png");
 });
 
+test("favor por teléfono (D-35): le dices a Don Chuy lo que te pidió", async ({ page }) => {
+  test.setTimeout(120_000);
+  await abrir(page);
+  const dialogo = page.getByTestId("dialogo");
+  const atender = async () => {
+    while (await dialogo.isVisible()) {
+      if (await dialogo.getByRole("list", { name: "Responder" }).isVisible()) await page.keyboard.press("1");
+      else await page.keyboard.press("Enter");
+    }
+  };
+  const responder = (m: string, o: string, v: string) =>
+    page.evaluate(([m, o, v]) => window.__planta7?.responder?.(m, o, v), [m, o, v] as const);
+  const teclear = async (linea: string) => {
+    await atender();
+    await page.evaluate(() => window.__planta7?.setVista?.("monitor"));
+    const input = page.getByLabel("Comando");
+    await input.fill(linea);
+    await input.press("Enter");
+    return (
+      (await page.getByTestId("terminal").locator(".terminal-linea").last().textContent()) ?? ""
+    ).trim();
+  };
+  await atender();
+  await responder("t1-m01-donde-estoy", "responder-carpeta", "/home/tecnico");
+  await responder("t1-m01-donde-estoy", "responder-tickets", await teclear("ls tickets | wc -l"));
+  const folio = /T-(\d+)/.exec(await teclear("grep -r Karla tickets"))?.[1] ?? "";
+  await teclear("cat LEEME.txt");
+  await responder("t1-m02-el-leeme", "responder-folio", folio);
+  await responder("t1-m02-el-leeme", "responder-firma", "R");
+  await teclear("cd /srv/lineas/linea3");
+  await responder(
+    "t1-m03-moverse-por-la-planta",
+    "responder-paros",
+    await teclear("grep Paros estado.txt | cut -d: -f2"),
+  );
+  await teclear("history");
+  await atender();
+  await page.evaluate(() => window.__planta7?.setVista?.("telefono"));
+  await expect(page.getByTestId("telefono")).toBeVisible();
+  await page.keyboard.type("301");
+  await page.keyboard.press("Enter");
+  await expect(dialogo).toContainText("¿Qué pasó, joven?");
+  await page.keyboard.press("1");
+  await expect(dialogo.getByLabel(/Piezas de la Línea 1/)).toBeFocused();
+  await captura(page, "telefono-favor.png");
+});
+
 test("llamada entrante y en tarjeta al cerrar T1-M1", async ({ page }) => {
   await abrir(page);
   await cerrarDialogos(page);

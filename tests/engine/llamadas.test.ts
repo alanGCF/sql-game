@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { cargarLlamadas, cargarPersonajes } from "../../scripts/lib/contenido";
-import { elegirLlamada, type GuionLlamadas, revisarLlamadas } from "../../src/engine/llamadas";
+import { archivosYaml, cargarLlamadas, cargarPersonajes, leerYaml } from "../../scripts/lib/contenido";
+import {
+  contactosConEntrega,
+  elegirLlamada,
+  type GuionLlamadas,
+  revisarLlamadas,
+} from "../../src/engine/llamadas";
+import { compilarContenido } from "../../src/engine/mision/compilar";
 
 const guion: GuionLlamadas = {
   contacto: "don_chuy",
@@ -120,5 +126,28 @@ describe("harness de llamadas (content/llamadas)", () => {
     expect(revisarLlamadas({ ...llamadas, karla } as never, personajes, flags).join()).toMatch(
       /solo companero da pistas/,
     );
+  });
+
+  it("a quien se le entrega un favor por teléfono trae la sección favores (D-35)", () => {
+    const llamadas = cargarLlamadas();
+    const flags = new Set(["leyo_leeme", "vio_carpeta_r"]);
+    const { favores: _, ...sinFavores } = llamadas.don_chuy as GuionLlamadas;
+    const conEntrega = new Set(["don_chuy"]);
+    expect(
+      revisarLlamadas({ ...llamadas, don_chuy: sinFavores }, personajes, flags, conEntrega).join(),
+    ).toMatch(/don_chuy.*favores/);
+    expect(revisarLlamadas(llamadas, personajes, flags, conEntrega)).toEqual([]);
+    expect(revisarLlamadas(llamadas, personajes, flags, new Set(["rsalcido"])).join()).toMatch(
+      /rsalcido.*no tiene teléfono/,
+    );
+    const { turnos } = compilarContenido(
+      archivosYaml("content/misiones").map((ruta) => {
+        const y = leerYaml(ruta);
+        if (!y.ok) throw new Error(y.error);
+        return { ruta, datos: y.datos };
+      }),
+    );
+    const misiones = [...turnos.values()].flatMap((t) => [...t.misiones, ...t.favores]);
+    expect([...contactosConEntrega(misiones)]).toEqual(["don_chuy"]);
   });
 });

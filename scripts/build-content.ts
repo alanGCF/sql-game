@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { revisarLlamadas } from "../src/engine/llamadas";
+import { contactosConEntrega, revisarLlamadas } from "../src/engine/llamadas";
 import { type ArchivoContenido, compilarContenido } from "../src/engine/mision/compilar";
 import {
   archivosYaml,
@@ -61,7 +61,14 @@ const mundo = intentar("content/mundo", () => cargarMundo());
 const llamadas = intentar("content/llamadas", () => cargarLlamadas());
 if (llamadas && personajes) {
   const misiones = [...turnos.values()].flatMap((t) => [...t.misiones, ...t.favores]);
-  errores.push(...revisarLlamadas(llamadas, personajes.personajes, flagsConocidas(misiones, llamadas)));
+  errores.push(
+    ...revisarLlamadas(
+      llamadas,
+      personajes.personajes,
+      flagsConocidas(misiones, llamadas),
+      contactosConEntrega(misiones),
+    ),
+  );
 }
 
 const libreta = intentar("content/libreta", () => cargarLibreta());

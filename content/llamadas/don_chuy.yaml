@@ -1,5 +1,17 @@
 # Llamadas que le haces a Don Chuy (Mantenimiento, ext. 301), F4-02.
 contacto: don_chuy
+# Cuando tienes pendiente un favor suyo (D-35): contesta con estas opciones y ahí le dices lo que te pidió. No gasta
+# paciencia. Genérico para cualquier favor de Don Chuy (sin piezas ni líneas). `bien` promete que pasa a tu cubículo:
+# todo favor suyo cierra con su visita (eventos.al_completar) y su adorno (D-16).
+favores:
+  saludo: Mantenimiento, habla Chuy Ortega. ¿Qué pasó, joven?
+  entregar: Ya tengo lo que me pediste.
+  platicar: Nada, nomás quería platicar.
+  pide: ¡Ándale! A ver, dime, que ya traigo la pluma en la mano.
+  bien: Eso mero, gracias. Ahorita paso a tu cubículo, que te traigo algo.
+  mal: Mmm, eso no me suena, y mira que yo de oído no fallo. Échale otro ojito y me vuelves a marcar, ¿sí?
+  # Con dos o más favores suyos pendientes: ¿cuál le vas a decir?
+  cual: ¿Cuál de todos, joven? Con tanto encargo ya me hice bolas.
 conversaciones:
   - id: t1-leeme
     turnos: [1]
@@ -9,8 +21,8 @@ conversaciones:
       - Yo de números no sé. Pero si una máquina me dice una cosa con el ruido y la pantalla dice otra, yo le creo al ruido.
   - id: general-prensa
     lineas:
-      - Mantenimiento, habla Chuy Ortega. Ando con la prensa cuatro, que amaneció de malas.
-      - Si no es urgente, al rato platicamos, joven.
+      - Ando con la prensa cuatro, joven, que amaneció de malas.
+      - Si no es urgente, al rato platicamos.
   - id: general-ruido
     lineas:
       - "Mira, joven: máquina que no hace ruido, o está muy bien o está muy mal. Por eso yo las oigo antes de verlas."

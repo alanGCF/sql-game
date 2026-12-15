@@ -31,7 +31,7 @@ Las decisiones de **código** las toma el agente (quedan en `docs/decisiones/adr
 | D-14 | Paciencia del compañero | Recomendación aceptada: pedir pista **nunca** gasta paciencia; platicar sí |
 | D-15 | Código de partida | Recomendación aceptada: número de empleado impreso en el gafete y "Checar entrada" en el menú |
 | D-16 | Recompensa de favores | Recomendación aceptada: XP + adorno nuevo en el escritorio |
-| D-17 | Dónde se responden las preguntas | Recomendación aceptada: tickets en la app Tickets; hallazgos en la libreta |
+| D-17 | Dónde se responden las preguntas | Recomendación aceptada: tickets en la app Tickets; hallazgos en la libreta. Los favores, por teléfono (D-35) |
 | D-18 | Retención de partidas en el servidor | **2 meses** (60 días sin actividad) |
 | D-19 | Voces y sonido | Recomendación aceptada: balbuceo por personaje + subtítulos. Además: **sonido escaso**, solo de vez en cuando, nunca ruido constante (reglas en `direccion-arte.md` §Audio) |
 | D-20 | Fechas especiales | Recomendación aceptada, marcadas en el calendario, con adornos en el escritorio y comentarios de los compañeros; nada afecta la historia (`02-trama.md` §Fechas especiales) |
@@ -45,6 +45,7 @@ Las decisiones de **código** las toma el agente (quedan en `docs/decisiones/adr
 | D-25 | Fuentes empaquetadas (OFL) | **JetBrains Mono** para la terminal y **Atkinson Hyperlegible** para la interfaz y las texturas, empaquetadas (elegidas viendo las muestras) |
 | D-24 | Límites de la API para un salón detrás de una sola IP | **Se quedan como están**: 10 partidas nuevas por hora por IP (o /56 de IPv6), 60 lecturas/guardados por minuto, 20 códigos inexistentes por hora |
 | D-23 | Menú de inicio | **C · tu gafete de empleado** sobre la escena desenfocada: "Primer día de trabajo", "Checar entrada con mi número" (el número de empleado es el código de partida, D-15), ajustes y créditos |
+| D-35 | Dónde se contesta un favor (antes `donde: libreta`, sin interfaz: el favor de Don Chuy no se podía terminar) | **C · por teléfono** (2026-12-15): le marcas a quien lo pidió, eliges "Ya tengo lo que me pediste" y tecleas la respuesta en la tarjeta de llamada. No gasta paciencia; si no le cuadra, le vuelves a marcar. `respuesta: { donde: llamada, contacto: <id> }` y sección `favores` en `content/llamadas/<id>.yaml` |
 
 ## Abiertas
 
@@ -56,4 +57,3 @@ Las nuevas se agregan aquí con opciones, recomendación y qué bloquean. Detall
 | D-32 | ¿El T2 lleva favor propio? A: T2-F2 "La ronda de la caseta" (Vigilancia, `tail` + `ls -l`) · B: solo el T2-F1 del currículo (llega al inicio del T3) | A | Favores del T2 |
 | D-33 | ¿Qué ve quien termina el último turno publicado? A: "Checar salida" → "Continuará…" · B: nada, como hoy | A | Releases con turnos a medias |
 | D-34 | ¿Quién trae la primera misión del T2? A: Eduardo en persona · B: llamada | A | T2-M1 |
-| D-35 | ¿Dónde se contesta un favor (objetivos `donde: libreta`, como T1-F1)? Hoy no hay dónde: un jugador no puede terminar el favor de Don Chuy. A: en la libreta, un campo "Responder" en el post-it del favor (como dice D-17: hallazgos en la libreta) · B: en la app Tickets, con una sección de favores · C: llamándole a quien lo pidió (opción "Ya tengo lo que me pediste" y tecleas la respuesta) | A | T1-F1 en producción y todos los favores |

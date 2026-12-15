@@ -368,6 +368,29 @@ export class Jornada {
   }
 
   /**
+   * Lo que se le contesta por teléfono a `contacto` (D-35): objetivos de respuesta con `donde: llamada` y ese
+   * contacto, sin cumplir, de las misiones y favores activos.
+   */
+  entregasA(contacto: string): { mision: string; objetivo: string; pendiente: string }[] {
+    return this.activas().flatMap((mc) => {
+      const pendientes = mc.pendientes();
+      return mc.mision.objetivos
+        .filter(
+          (o) =>
+            "respuesta" in o.cuando &&
+            o.cuando.respuesta.donde === "llamada" &&
+            o.cuando.respuesta.contacto === contacto &&
+            !mc.cumplidos.has(o.id),
+        )
+        .map((o) => ({
+          mision: mc.mision.id,
+          objetivo: o.id,
+          pendiente: pendientes.find((p) => p.id === o.id)?.pendiente ?? o.pendiente,
+        }));
+    });
+  }
+
+  /**
    * Pista de Eduardo (F4-03): empujón → concepto → comando exacto, una por llamada. No gasta paciencia
    * (D-14). Después de la tercera repite el comando exacto (`nueva: false`, sin cambiar estrellas).
    */

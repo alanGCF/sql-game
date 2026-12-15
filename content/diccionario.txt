@@ -35,6 +35,7 @@ tostadita
 rondín
 márcame
 márcale
+revísalo
 scrap
 
 # Diminutivos
@@ -44,6 +45,7 @@ cortito
 minutito
 rapidito
 pantallita
+ojito
 
 # Términos del oficio (en inglés como se dicen en la planta o en la terminal)
 ticket

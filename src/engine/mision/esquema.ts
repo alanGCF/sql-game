@@ -41,7 +41,9 @@ export type Predicado =
   | { permisos: { host: string; ruta: string; modo?: string | undefined; dueno?: string | undefined } }
   | {
       respuesta: {
-        donde: "ticket" | "libreta";
+        /** Ticket: en la app Tickets. Llamada: marcándole a `contacto`, quien lo pidió (favores, D-35). */
+        donde: "ticket" | "llamada";
+        contacto?: string | undefined;
         esperado?: string | undefined;
         esperado_de?: { comando: string } | { sql: string } | undefined;
         acepta_tambien?: string[] | undefined;
@@ -90,7 +92,12 @@ export const PredicadoEsquema: z.ZodType<Predicado> = z.lazy(() =>
     z.strictObject({
       respuesta: z
         .strictObject({
-          donde: z.enum(["ticket", "libreta"]),
+          donde: z.enum(["ticket", "llamada"]),
+          /** A quién se le marca para contestar (solo con donde: llamada; D-35). */
+          contacto: z
+            .string()
+            .regex(/^[a-z_]+$/)
+            .optional(),
           esperado: z.string().optional(),
           esperado_de: Referencia.optional(),
           acepta_tambien: z.array(z.string()).optional(),
@@ -101,6 +108,9 @@ export const PredicadoEsquema: z.ZodType<Predicado> = z.lazy(() =>
         })
         .refine((r) => (r.esperado === undefined) !== (r.esperado_de === undefined), {
           message: "respuesta necesita exactamente uno: esperado o esperado_de",
+        })
+        .refine((r) => (r.donde === "llamada") === (r.contacto !== undefined), {
+          message: "contacto va solo con donde: llamada, y una llamada necesita contacto (a quién marcarle)",
         }),
     }),
     z.strictObject({ flag: z.strictObject({ nombre: z.string() }) }),

@@ -2,11 +2,14 @@ import type { Personajes } from "../engine/mision/curriculo";
 import { globos } from "../engine/mision/esquema";
 import type { EventoJornada } from "./jornada";
 
-/** Lo que hace una opción además de contestar (F4-03): pedir pista, elegir de qué, o platicar. */
+/** Lo que hace una opción además de contestar (F4-03): pedir pista, elegir de qué, platicar o entregar. */
 export type AccionOpcion =
   | { tipo: "pista" }
   | { tipo: "pista_de"; mision: string; objetivo: string }
-  | { tipo: "platicar" };
+  | { tipo: "platicar" }
+  /** Contestarle por teléfono lo que te pidió (un favor, D-35); con varios, se elige cuál. */
+  | { tipo: "entregar" }
+  | { tipo: "entregar_de"; mision: string; objetivo: string };
 
 /** Una opción de respuesta del jugador en un diálogo. */
 export interface OpcionDialogo {
@@ -43,6 +46,8 @@ export interface Dialogo {
   accion?: "apuntar_contrasena" | "numero_empleado" | "apuntar_comandos";
   /** Bandera que queda al pasar esta línea (F4-14). */
   flag?: string;
+  /** Te pide que le digas lo que te encargó (D-35): la tarjeta trae un campo para teclear la respuesta. */
+  responder?: { mision: string; objetivo: string; pregunta: string };
 }
 
 /**

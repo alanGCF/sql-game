@@ -37,7 +37,7 @@
 2. Apareces sentado. Ya no hay globos ni tarjeta (eso fue el T0); la **taza** se queda. El **calendario** tiene el 27 con el sello "Bienvenida" y el 28 encerrado como "hoy".
 3. El **monitor** está en la consola de inicio de sesión: **hay que iniciar sesión** con tu usuario y tu contraseña (están en la libreta). Cada turno empieza con la sesión cerrada.
 4. Eduardo, en subtítulo con "Sistemas", te da el **primer encargo** (briefing de T1-M1). En el **pizarrón** aparecen los pendientes de la misión en curso.
-5. Las misiones van **en orden**: al cerrar una llega la siguiente. El favor llega cuando termina T1-M4 y no caduca.
+5. Las misiones van **en orden**: al cerrar una llega la siguiente. El favor llega al empezar T1-M4 y no caduca.
 
 ## Dónde se trabaja
 
@@ -210,20 +210,26 @@ En `.r/` también están `notas.txt` (se lee y se respalda en el T2) y la carpet
 ### T1-F1 · Los lentes de Don Chuy — *Favor de repaso* (~3 min)
 
 - **Repasa:** `cd` y `cat` (no enseña nada nuevo).
-- **Te llega:** visita de Don Chuy cuando terminas T1-M4. Queda como **post-it amarillo** en el pizarrón y **no caduca** (sigue en los turnos siguientes si no lo haces).
+- **Te llega:** visita de Don Chuy al empezar T1-M4. Queda como **post-it amarillo** en el pizarrón y **no caduca** (sigue en los turnos siguientes si no lo haces).
 - **Dato de la semilla:** piezas de la Línea 1 en el turno matutino (`{{piezas_l1}}`).
 
-> **Don Chuy:** Joven, ya ni la amuelo, otra vez yo. Dejé los lentes en el taller y en la pantallita de la línea no veo nada. A la vejez, viruelas.
+> **Don Chuy:** Joven, ya ni la amuelo, otra vez yo. Se me quedaron los lentes en la casa y en la pantallita de la línea no veo nada. A la vejez, viruelas.
 >
-> **Don Chuy:** En el piso me están pidiendo cuántas piezas sacó la Línea 1 en el turno de la mañana. Viene en el estado de la línea, ¿verdad? ¿Me lo buscas?
+> **Don Chuy:** En el piso me están pidiendo cuántas piezas sacó la Línea 1 en el turno de la mañana. Viene en el estado de la línea, ¿verdad? ¿Me lo buscas? Cuando lo tengas, márcame al taller, a la 301.
 
-| Pendiente | Respuesta | Comentarios | Pistas (1 → 2 → 3) |
+**Se contesta por teléfono** (decisión D-35, opción C): le marcas a Don Chuy a la **301**.
+
+1. Contesta: *"Mantenimiento, habla Chuy Ortega. ¿Qué pasó, joven?"* con las opciones **1. "Ya tengo lo que me pediste."** y **2. "Nada, nomás quería platicar."** (esta gasta paciencia y sale una de sus conversaciones).
+2. Con la 1: *"¡Ándale! A ver, dime, que ya traigo la pluma en la mano."*. En la tarjeta de llamada aparecen el pendiente ("Piezas de la Línea 1 en el turno matutino") y un campo para **teclear** la respuesta (no se puede pegar), con los botones **"Decírselo"** (Enter) y **"Colgar"** (Esc).
+3. Si le cuadra: *"Eso mero, gracias. Ahorita paso a tu cubículo, que te traigo algo."* Cuelgas y llega su visita.
+4. Si no le cuadra: dice el comentario de esa respuesta (abajo) o *"Mmm, eso no me suena, y mira que yo de oído no fallo. Échale otro ojito y me vuelves a marcar, ¿sí?"*. Le vuelves a marcar cuando quieras: **entregar un favor no gasta su paciencia**. Cuenta como fallo para el "Igual y le marco a Eduardo…".
+
+| Pendiente | Respuesta | Comentarios (los dice Don Chuy) | Pistas de Eduardo (1 → 2 → 3) |
 |---|---|---|---|
-| Favor de Don Chuy: piezas de la Línea 1 en el turno matutino | `{{piezas_l1}}` | Piezas de otra línea → "Esas son las piezas de otra línea. Don Chuy pregunta por la Línea 1." | Es como lo de la Línea 3, pero en la carpeta de la Línea 1. → Muévete con cd a la carpeta de la Línea 1 y abre su estado con cat. → Teclea `cd /srv/lineas/linea1` y luego `cat estado.txt`. Dime el número de las piezas. |
+| Favor de Don Chuy: piezas de la Línea 1 en el turno matutino | `{{piezas_l1}}` | Piezas de otra línea → "Ah, caray, esas se me hacen de otra línea. Yo ocupo las de la Línea 1; búscalas y me vuelves a marcar, ¿sí?" | Es como lo de la Línea 3, pero en la carpeta de la Línea 1. Cuando lo tengas, márcale a Don Chuy. → Muévete con cd a la carpeta de la Línea 1 y abre su estado con cat. Luego le marcas al taller, a la 301. → Teclea `cd /srv/lineas/linea1` y luego `cat estado.txt`. Márcale a Don Chuy, a la 301, y dile las piezas. |
 
-- **Al terminar:** el post-it se arruga y cae al bote. Visita de Don Chuy: *"¡Ándale, gracias!" / "Toma, pa' tu escritorio, una tuerca de scrap de la Línea 1. Pa' un freno ya no sirve, pero de pisapapeles cumple."* Recompensa: 20 XP y el adorno **tuerca pisapapeles** en el escritorio.
-
-> ⚠️ **Problema conocido (2026-12-10):** el objetivo del favor se contesta con `donde: libreta` (decisión D-17: "hallazgos en la libreta"). Pero **la libreta todavía no tiene dónde escribir la respuesta**: la única forma de contestar en la interfaz es la app Tickets, y solo lista objetivos con `donde: ticket`. **Hoy un jugador no puede terminar este favor en el navegador.** Las pruebas e2e lo contestan con el gancho de prueba `responder`, por eso no lo detectaron. Está en `pendientes.md` (A-8), con la decisión de interfaz para el usuario.
+- **Al terminar:** el post-it se arruga y cae al bote. Visita de Don Chuy: *"¿Ves, joven? Cuando yo digo «ahorita», es ahorita." / "Toma, una tuerca de scrap de la Línea 1. Pa' un freno ya no sirve, pero de pisapapeles cumple."* Recompensa: 20 XP y el adorno **tuerca pisapapeles** en el escritorio.
+- **Historia de la corrección:** hasta la v0.1 el objetivo se contestaba con `donde: libreta`, pero la libreta no tenía dónde escribirlo, así que en producción el favor no se podía terminar. Se corrigió en F4-22 (2026-12-15); la e2e "favores (D-35)" lo contesta por la interfaz, sin el gancho de prueba.
 
 ---
 
@@ -234,7 +240,7 @@ Igual que en el T0: cada contacto tiene **paciencia por turno**. Las llamadas 1�
 | Contacto | Lo que dice en el T1 (además de sus conversaciones generales) |
 |---|---|
 | **Eduardo (214)** | **Pistas** con "¿Qué ocupas?" → "Necesito una pista" (no gasta paciencia) o "Nada, nomás quería platicar". Si hay varios pendientes: "¿Con cuál te atoraste?". Tras la tercera pista de un objetivo: "Eso ya te lo pasé completito, pero va de nuevo. También lo tienes en tu libreta, en Pistas." · **Charla del turno**: "Rapidito, que ando en piso. ¿Cómo vas con tu primer turno?" → "Bien, ya me voy ubicando." (*"Así se habla. Ya ni me vas a necesitar… no, sí me vas a necesitar."*) o "La verdad, todavía no le agarro la onda." (*"Normal, el primer día nadie le entiende a nada; yo duré una semana. Ve paso por paso y lee lo que sale en la pantalla, que casi siempre ahí viene la respuesta."*). · **Si ya leíste el LEEME**: *"Ya leíste el LEEME, ¿verdad? Rebeca no escribía nada nomás porque sí. Ni la lista del súper."* · **Si ya viste `.r/`**: *"Si es lo de Rebeca, mañana me platicas con calma, ¿va? Por teléfono no, que en esta planta hasta las paredes oyen."* |
-| **Don Chuy (301)** | Si ya leíste el LEEME: *"Me quedé pensando en la nota de la ingeniera. Esa muchacha sí bajaba a piso; se paraba junto a las líneas nomás a oírlas, como yo."* / *"Yo de números no sé. Pero si una máquina me dice una cosa con el ruido y la pantalla dice otra, yo le creo al ruido."* |
+| **Don Chuy (301)** | Si tienes pendiente su favor de los lentes: su menú para decirle las piezas (arriba). Si ya leíste el LEEME: *"Me quedé pensando en la nota de la ingeniera. Esa muchacha sí bajaba a piso; se paraba junto a las líneas nomás a oírlas, como yo."* / *"Yo de números no sé. Pero si una máquina me dice una cosa con el ruido y la pantalla dice otra, yo le creo al ruido."* |
 | **Karla (402)** | *"Calidad, Karla. ¿Es por mi ticket? Lo ocupo para mi reporte antes de que acabe el turno."* → "Ya te lo contesté." (*"Ah, va. Lo reviso entre junta y junta."*) o "Ahorita lo busco." (*"Porfa. Y si esa nota dice algo de Calidad, me avisas a mí primero, ¿sí?"*) |
 | **Lic. Treviño (100)** | *"¡Qué gusto! ¿Cómo va ese primer turno? Me dicen que vas muy bien."* / *"Y cualquier cosa que te parezca rara, me la platicas a mí directamente, ¿eh? Sin pena. Para eso estamos."* |
 | **Comedor (150)** | *"Comedor, buenas. Hoy hay pozole rojo, corazón, con su tostadita y todo. Vente antes de que se acabe, que aquí el pozole vuela."* · General: *"Dicen que la ingeniera de sistemas se fue sin despedirse de nadie… Ay, ya ni me hagas caso."* |

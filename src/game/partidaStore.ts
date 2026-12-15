@@ -105,6 +105,8 @@ interface EstadoPartida {
   llamar: (marcado: string) => Promise<ResultadoLlamar>;
   /** Elige una opción de respuesta del diálogo en pantalla (F4-02). */
   elegirOpcion: (i: number) => Promise<void>;
+  /** Le dice por teléfono lo que tecleaste a quien te pidió algo (la línea en pantalla trae `responder`, D-35). */
+  entregar: (valor: string) => Promise<void>;
   /** Pistas que dio Eduardo, en orden: la libreta las muestra (F4-03). */
   pistas: PistaAnotada[];
   /** Llamadas entrantes que no contestaste, por escuchar (F4-04). */
@@ -432,18 +434,21 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
       const guion = r.tipo === "contesta" ? llamadas[r.id] : undefined;
       if (r.tipo !== "contesta" || !guion) return r.tipo === "contesta" ? { tipo: "no_existe" } : r;
       const { jornada } = get();
-      // Eduardo: si hay pendientes, primero pregunta qué ocupas; pedir pista no gasta paciencia (D-14).
-      if (r.id === QUIEN_DA_PISTAS && guion.pistas && jornada.pendientesParaPista().length) {
-        const menu = lineasDeLlamada(
-          r.id,
-          [guion.pistas.saludo],
-          [
-            { texto: guion.pistas.pedir, accion: { tipo: "pista" } },
-            { texto: guion.pistas.platicar, accion: { tipo: "platicar" } },
-          ],
-        );
+      // Eduardo: si hay pendientes, primero pregunta qué ocupas; pedir pista no gasta paciencia (D-14). A quien
+      // le debes un favor: le dices lo que te pidió (D-35), tampoco gasta paciencia.
+      const pista = r.id === QUIEN_DA_PISTAS && guion.pistas && jornada.pendientesParaPista().length > 0;
+      const entrega = guion.favores && jornada.entregasA(r.id).length > 0;
+      if (pista || entrega) {
+        const opciones: NonNullable<Dialogo["opciones"]> = [];
+        if (pista && guion.pistas) opciones.push({ texto: guion.pistas.pedir, accion: { tipo: "pista" } });
+        if (entrega && guion.favores)
+          opciones.push({ texto: guion.favores.entregar, accion: { tipo: "entregar" } });
+        const platicarTexto = (pista ? guion.pistas?.platicar : guion.favores?.platicar) ?? "";
+        opciones.push({ texto: platicarTexto, accion: { tipo: "platicar" } });
+        const saludo = (pista ? guion.pistas?.saludo : guion.favores?.saludo) ?? "";
+        const menu = lineasDeLlamada(r.id, [saludo], opciones);
         set({ dialogos: [...get().dialogos.filter((d) => !d.saliente), ...menu] });
-        // Eduardo contestó: cuenta como que le marcaste, aunque luego pidas pista (pendiente del T0, F4-14).
+        // Contestó: cuenta como que le marcaste, aunque luego pidas pista (pendiente del T0, F4-14).
         await get().marcar(`llamo_${r.id}`);
         return r;
       }
@@ -458,6 +463,44 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
       if (a?.tipo === "platicar") {
         set({ dialogos: resto });
         await platicar(actual.quien, false);
+        return;
+      }
+      if (a?.tipo === "entregar" || a?.tipo === "entregar_de") {
+        const guion = llamadas[actual.quien];
+        const entregas = get().jornada.entregasA(actual.quien).slice(0, 9);
+        const elegido =
+          a.tipo === "entregar_de"
+            ? entregas.find((e) => e.mision === a.mision && e.objetivo === a.objetivo)
+            : entregas.length === 1
+              ? entregas[0]
+              : undefined;
+        if (!entregas.length || !guion?.favores) {
+          set({ dialogos: resto });
+          await platicar(actual.quien, false);
+          return;
+        }
+        if (!elegido) {
+          // Varios encargos con la misma persona: ¿cuál le vas a decir? (el texto del pizarrón).
+          const cual = lineasDeLlamada(
+            actual.quien,
+            [guion.favores.cual],
+            entregas.map((e) => ({
+              texto: e.pendiente,
+              accion: { tipo: "entregar_de", mision: e.mision, objetivo: e.objetivo },
+            })),
+          );
+          set({ dialogos: [...cual, ...resto] });
+          return;
+        }
+        const [pide] = lineasDeLlamada(actual.quien, [guion.favores.pide]);
+        if (!pide) return;
+        const pregunta = elegido.pendiente.replace(/^Favor de [^:]+:\s*/, "");
+        set({
+          dialogos: [
+            { ...pide, responder: { mision: elegido.mision, objetivo: elegido.objetivo, pregunta } },
+            ...resto,
+          ],
+        });
         return;
       }
       if (a?.tipo === "pista" || a?.tipo === "pista_de") {
@@ -539,6 +582,17 @@ export const usePartida = create<EstadoPartida>()((set, get) => {
         fallosComando = error && !avanzo ? fallo(fallosComando) : 0;
       }
       return resultado;
+    },
+    async entregar(valor) {
+      const actual = get().dialogos[0];
+      const pedido = actual?.responder;
+      if (!actual || !pedido || !valor.trim()) return;
+      const r = await get().responder(pedido.mision, pedido.objetivo, valor);
+      const favores = llamadas[actual.quien]?.favores;
+      // Lo que dice al oírte; si le cuadró, después llega lo que desata el favor (p. ej. que pase a tu cubículo).
+      const texto = r.correcta ? favores?.bien : (r.comentario ?? favores?.mal);
+      const [, ...resto] = get().dialogos;
+      set({ dialogos: [...lineasDeLlamada(actual.quien, [texto ?? ""]), ...resto] });
     },
     async responder(mision, objetivo, valor) {
       const { jornada } = get();

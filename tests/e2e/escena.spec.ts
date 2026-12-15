@@ -873,6 +873,70 @@ test("pizarrón (F4-07): el plumón raya el pendiente y el post-it del favor cae
   expect((await page.evaluate(() => window.__planta7?.pizarron?.()))?.favores).toEqual([]);
 });
 
+test("favores (D-35): a Don Chuy se le contesta marcándole a la 301; si no le cuadra, le vuelves a marcar", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await abrir(page);
+  const responder = (m: string, o: string, v: string) =>
+    page.evaluate(([m, o, v]) => window.__planta7?.responder?.(m, o, v), [m, o, v] as const);
+  await cerrarDialogos(page);
+  // T1-M1 a T1-M3 (con el gancho: no son lo que se prueba) para que llegue el favor con T1-M4.
+  await responder("t1-m01-donde-estoy", "responder-carpeta", "/home/tecnico");
+  await responder("t1-m01-donde-estoy", "responder-tickets", await teclear(page, "ls tickets | wc -l"));
+  const folio = /T-(\d+)/.exec(await teclear(page, "grep -r Karla tickets"))?.[1] ?? "";
+  await teclear(page, "cat LEEME.txt");
+  await responder("t1-m02-el-leeme", "responder-folio", folio);
+  await responder("t1-m02-el-leeme", "responder-firma", "R");
+  const paros = await teclear(page, "cd /srv/lineas/linea3", "grep Paros estado.txt | cut -d: -f2");
+  await responder("t1-m03-moverse-por-la-planta", "responder-paros", paros.trim());
+  await teclear(page, "history");
+  // Lo que pide Don Chuy, como lo haría el jugador.
+  const piezas = await teclear(page, "cd /srv/lineas/linea1", "grep Piezas estado.txt");
+  const numero = /(\d+)/.exec(piezas)?.[1] ?? "";
+  await cerrarDialogos(page);
+  expect((await page.evaluate(() => window.__planta7?.pizarron?.()))?.favores.length).toBe(1);
+
+  const dialogo = page.getByTestId("dialogo");
+  const marcar301 = async () => {
+    await page.evaluate(() => window.__planta7?.setVista?.("telefono"));
+    await expect(page.getByTestId("telefono")).toBeVisible();
+    await page.keyboard.type("301");
+    await page.keyboard.press("Enter");
+    await expect(dialogo).toContainText("¿Qué pasó, joven?");
+  };
+  // Primero algo que no le cuadra.
+  await marcar301();
+  await dialogo.getByRole("button", { name: /Ya tengo lo que me pediste/ }).click();
+  const campo = dialogo.getByLabel(/Piezas de la Línea 1/);
+  await expect(campo).toBeFocused();
+  // Enter con el campo vacío no le dice nada ni cuelga.
+  await page.keyboard.press("Enter");
+  await expect(campo).toBeVisible();
+  await page.keyboard.type("12");
+  await page.keyboard.press("Enter");
+  await expect(dialogo).toContainText("no me suena");
+  await page.keyboard.press("Enter");
+  await expect(dialogo).toBeHidden();
+  expect((await page.evaluate(() => window.__planta7?.pizarron?.()))?.favores.length).toBe(1);
+  // Le vuelves a marcar (no gasta paciencia) y le dices las piezas de la Línea 1.
+  await marcar301();
+  await page.keyboard.press("1");
+  await expect(campo).toBeFocused();
+  await page.keyboard.type(numero);
+  await page.keyboard.press("Enter");
+  await expect(dialogo).toContainText("Eso mero");
+  await page.keyboard.press("Enter");
+  // Pasa a tu cubículo con la tuerca.
+  await expect(dialogo).toContainText("es ahorita");
+  await page.keyboard.press("Enter");
+  await expect(dialogo).toContainText("tuerca");
+  await cerrarDialogos(page);
+  await expect
+    .poll(async () => (await page.evaluate(() => window.__planta7?.pizarron?.()))?.favores)
+    .toEqual([]);
+});
+
 test("pizarrón (F4-07): con reducir movimiento se tacha sin animación", async ({ page }) => {
   await page.goto("/?test=1&animar=1");
   await page.waitForFunction(() => window.__planta7?.ready === true);
