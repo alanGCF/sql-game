@@ -4,21 +4,16 @@ Lista viva de todo lo que falta y **no se puede olvidar**: acciones del usuario,
 
 **Cómo se mantiene:** al cerrar un pendiente, se borra su renglón (o se pasa a "Hecho recientemente" con fecha) en el mismo commit que lo resuelve. Lo nuevo se agrega con un id (`U-`, `A-`, `D-`) y la fecha en que apareció. Las decisiones de funcionalidad o estética siguen en `decisiones-abiertas.md`; aquí solo se enlazan.
 
-Última revisión: 2026-12-15.
+Última revisión: 2026-12-15 (release).
 
 ---
 
 ## Estado al 2026-11-30
 
-- **Producción (Railway):** v0.1 desplegada el 2026-11-29. `main` = `33bd5b7`. URL: https://rastro-en-el-log.up.railway.app.
-  - En producción pasan: Turno 0 completo hasta "Checar salida", Turno 1 completo, continuar la partida en otra computadora con el número de empleado, y Créditos.
-- **`develop`:** va adelante de `main` con:
-  - el aviso de privacidad que menciona el navegador (`b022d6a`);
-  - este documento;
-  - F5-01: turnos encadenados (mundo, estrellas, libreta, calendario y favores pasan al turno siguiente) y turnos bajo demanda;
-  - F1-13: `cp -r` con el modo de origen en las carpetas.
-  
-  Llegan a `main` en el siguiente release (ver A-1).
+- **Producción (Railway):** release del 2026-12-15. `main` = `56c4f98`, el mismo commit que `develop` en ese momento. URL: https://rastro-en-el-log.up.railway.app.
+  - Incluye: favores por teléfono (F4-22, corrige el favor de Don Chuy que no se podía terminar), turnos encadenados y bajo demanda (F5-01), `cp -r` con el modo de origen (F1-13), el aviso de privacidad que menciona el navegador y `npm audit fix`.
+  - En producción pasan: Turno 0 completo hasta "Checar salida", Turno 1 completo, el favor de Don Chuy por teléfono, seguir la partida en otra computadora con el número de empleado, y Créditos. Logs sin errores.
+- **`develop`:** después del release solo lleva documentos.
 - **CI:** verde. e2e corre en dos jobs paralelos (`desktop-720` y `desktop-1080`, unos 10–15 min cada uno). CodeQL da 0 hallazgos.
 - **Fase:** F4 terminada salvo el playtest con personas (U-2). **F5 en curso:** F5-01 hecha; el guion del T2 espera tu revisión (U-8).
 
@@ -32,7 +27,7 @@ Lista viva de todo lo que falta y **no se puede olvidar**: acciones del usuario,
 | U-2 (2026-11-29) | **Playtest con personas** (ronda 1): 3 a 5 personas que nunca hayan usado una terminal juegan T0–T1 en producción mientras tú observas sin ayudar | Es lo único que falta para cerrar F4-16. El playtest automatizado no detecta confusión, aburrimiento ni dónde se pierde la gente. El agente puede preparar una guía de observación de una página y, con tus notas, las correcciones | Anota dónde se atoran más de 1 minuto, qué leen mal, qué no encuentran y qué preguntan. Al final, pregunta qué entendieron de la historia y si seguirían jugando. Pásale las notas al agente |
 | U-3 (2026-11-29) | En GitHub → pestaña **Security** → Code scanning, confirmar que las 2 alertas `js/user-controlled-bypass` (`src/game/terminalStore.ts`) aparecen **cerradas** | CodeQL ya da 0 hallazgos, pero el agente no puede ver esa pestaña (403). Si siguen abiertas, descártalas como "Fixed" | Revisión de 1 minuto |
 | U-4 (2026-11-25) | Configurar en Railway una **alerta de uso** (crédito mensual del plan Hobby) y otra del **volumen de Postgres** | Evita sorpresas de costo. Además, al pasar 2 GB de tabla la app deja de crear y guardar partidas | Panel de Railway → Usage / alertas. Ver `docs/despliegue.md` §6 |
-| U-5 (2026-11-29) | Al consultar la encuesta, **restar 1** a `linux_poco` | La prueba automatizada del Turno 0 en producción (2026-11-29) contestó "Lo vi en una clase…". Los totales no se borran con la retención. Las 2 partidas de prueba que se crearon ese día sí se borran solas a los 60 días sin actividad | La consulta SQL está en `docs/despliegue.md` §Encuesta |
+| U-5 (2026-11-29) | Al consultar la encuesta, **restar 2** a `linux_poco` | Las pruebas automatizadas del Turno 0 en producción (2026-11-29 y 2026-12-15) contestaron "Lo vi en una clase…". Los totales no se borran con la retención. Las partidas de prueba de esos días (2 y 2) sí se borran solas a los 60 días sin actividad | La consulta SQL está en `docs/despliegue.md` §Encuesta |
 | U-6 (2026-11-07) | Tarea F0-02: instalar las skills "Tier 1" de `docs/skills.md` en tu Claude Code local y **autorizar Context7** en los conectores de claude.ai | Context7 da la documentación actual de librerías. Sigue sin autorizar: las sesiones caen a `npm view` y a los tipos instalados | claude.ai → Settings → Connectors |
 | U-8 (2026-11-30) | **Revisar el guion del Turno 2** y contestar D-31 a D-34 | El T2 no se construye hasta que lo apruebes (indicación tuya del 2026-11-30) | Leer `docs/plan/turnos/turno-02.md`; las decisiones están al final |
 | U-7 (2026-11-29) | Decisiones narrativas opcionales que dejó la revisión del Turno 0 | No bloquean nada. Conviene decidirlas antes de escribir T2–T4 (F5) para no reescribir | Ver la lista debajo de esta tabla. El agente las registra en `decisiones-abiertas.md` y en `02-trama.md` cuando decidas |
@@ -55,7 +50,6 @@ Ya no hace falta nada sobre la retención de logs. El aviso de Créditos dice qu
 
 | id | Qué | Cuándo | Notas |
 |---|---|---|---|
-| A-1 | Llevar a `main` lo que está en `develop`: **la corrección del favor de Don Chuy (F4-22, hoy roto en producción)**, F5-01 (turnos encadenados), F1-13, el aviso de privacidad con el navegador y documentos | Siguiente release, con aprobación del usuario | Proceso de siempre: CI y CodeQL verdes, auditor de seguridad sin altos, revisar los commits del bot (solo PNG), `git merge --ff-only develop`. Después, verificar el despliegue y correr en producción los e2e de T0, T1, "otra computadora" y Créditos (ver "Cómo se verificó la v0.1") |
 | A-2 | Revisar y **marcar** la lista §Controles de `08-seguridad.md` | Antes de v0.2 | Todas las casillas siguen sin marcar. La auditoría del 2026-11-29 encontró implementado todo salvo el usuario de permisos mínimos (U-1). `TRUST_PROXY_HOPS=1` se verificó el 2026-11-25. Hay que comprobarlas una por una y marcarlas |
 | A-3 | Auditoría de seguridad completa: **OWASP ZAP baseline** contra el despliegue y revisión manual **ASVS nivel 1** | F6, antes del MVP público v0.2 | `08-seguridad.md` §Revisión, paso 3 y `06-roadmap.md` F6. La v0.1 es release interno |
 | A-4 | **F5:** guion → motor → contenido del T2 (F5-02 a F5-05), luego T3, `sql.js` en un worker, `mes.db`, `sqlite3`, app Datos y T4 | En curso | Tareas en `backlog.md` §F5. Antes de cada turno, guion para el usuario. Leer la documentación actual de `sql.js` antes de usarlo. La prueba e2e "T1 → Checar salida → T2" ya está escrita y probada con un T2 de juguete: se agrega con el T2 real |
@@ -95,9 +89,10 @@ Se listan con `grep -rn "shortcut:" src server shared scripts`. Al resolver uno,
 | D-7 | e2e: `tests/e2e/escena.spec.ts` tarda 8–12 min por resolución; el job tiene límite de 25 min | Si sigue creciendo, partirlo en varios archivos o usar `--shard` en la matriz de CI |
 | D-8 | `tests/e2e/oficina.spec.ts` acepta 1 cuadro suelto tras el paseo (se vio en CI y no se reproducía en local) | Probablemente era la cola de GPU que ya se corrigió. Probar varias veces en CI con igualdad exacta y, si pasa, quitar la tolerancia |
 | D-9 | Biome deja 2 avisos: `src/engine/vfs-diff.ts:75` (cadena opcional) y `src/ui/global.css:378` (`!important`) | No rompen la compuerta; limpiar cuando se toquen esos archivos |
-| D-11 | La partida guarda el turno como número: el tiempo extra (`TE`) se guardaría como 0 (`src/game/guardado.ts`, `aPartida`) | Resolver en F7 junto con el TE (p. ej. guardar `TE` como 14, que el esquema ya permite) |
+| D-11 | La partida guarda el turno como número: el tiempo extra (`TE`) se guardaría como 0 (`src/game/guardado.ts`, `aPartida`) | Resolver en F7 junto con el TE (p. ej. guardar `TE` como 14, que el esquema ya permite). La auditoría del release (2026-12-15) lo confirmó (hallazgo bajo) |
 | D-12 | `comun.json` (personajes, mundo, llamadas, libreta) va en el JS inicial y crece con cada turno | Cuando el JS inicial se acerque a 450 KB, partir llamadas y libreta por turno (ADR-023) |
 | D-10 | El modo de prueba dibuja el lienzo 3D a lo más a 1280 px y cada cuadro espera a la GPU (`readPixels`). Sin eso, e2e se atoraba en CI | Es intencional (`07-calidad-harness.md`). Las capturas de revisión a 1920×1080 deben usar `&nitido=1` |
+| D-13 (2026-12-15) | Si la misión de un favor deja de estar activa entre elegir "Ya tengo lo que me pediste" y pulsar Enter, `entregar` deja una promesa rechazada sin atrapar | Hallazgo bajo de la auditoría (robustez). Hoy no puede pasar con el contenido publicado. Envolver `entregar` en `try/catch` y colgar si ya no está activa. `src/game/partidaStore.ts` (`entregar`), `src/ui/Dialogos.tsx` |
 
 ---
 
@@ -119,7 +114,8 @@ Se listan con `grep -rn "shortcut:" src server shared scripts`. Al resolver uno,
 
 ## Hecho recientemente
 
+- 2026-12-15: **release a producción** (`main` = `56c4f98`) con aprobación del usuario. Antes: CI y CodeQL en verde, commits del bot solo con PNG y `auditor-seguridad` APTO PARA MAIN, sin hallazgos altos. Los dos bajos quedaron como deuda: D-11 (tiempo extra) y D-13 (`entregar` sin `try/catch`). Después: CI de main en verde, Railway SUCCESS, e2e en producción en verde y logs limpios. El próximo release seguirá el proceso de siempre (ver "Cómo se verificó la v0.1").
 - 2026-12-15: `npm audit fix` (solo el lockfile): `cross-spawn` 7.0.6 crítica (inyección de comandos en Windows; viene de drei → `cross-env`, herramienta de desarrollo) y `minimatch` 11.0.9 baja (del servidor, `@fastify/static` → `glob`). La auditoría de dependencias de CI vuelve a verde. Siguen abiertos los PR de Dependabot de esa semana (A-7).
-- 2026-12-15: F4-22, los favores se contestan por teléfono (D-35, opción C). El de los lentes de Don Chuy ya se puede terminar en el navegador (antes no había dónde contestarlo); e2e que lo contesta por la interfaz. **Falta llevarlo a producción** (A-1).
+- 2026-12-15: F4-22, los favores se contestan por teléfono (D-35, opción C). El de los lentes de Don Chuy ya se puede terminar en el navegador (antes no había dónde contestarlo); e2e que lo contesta por la interfaz. En producción desde el release del mismo día.
 - 2026-11-30: F5-01 (turnos encadenados: mundo, estrellas, libreta, calendario y favores pasan al turno siguiente; guardado contra el mundo de referencia; turnos bajo demanda; harness con lo que llega antes; partida completa encadenada), F1-13 (`cp -r` y el modo de las carpetas) y guion del T2 para revisión.
 - 2026-11-29: release v0.1, CodeQL en 0, e2e de CI en paralelo y sin cola de GPU, aviso de privacidad en Créditos, limpieza de la encuesta por lotes, decoración del T0 (globos de A y tarjeta de B).
